@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--fb)
 h1,h2,h3{font-family:var(--fb);line-height:1.5;margin:0;text-wrap:balance}
 h2{font-size:1.25rem;font-weight:800}h3{font-size:1rem;font-weight:700}main>h2,main>.row>h2{margin-top:8px}
 header{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='white' stroke-opacity='.17'%3E%3Cpolygon points='32.0,0.0 41.4,9.4 54.6,9.4 54.6,22.6 64.0,32.0 54.6,41.4 54.6,54.6 41.4,54.6 32.0,64.0 22.6,54.6 9.4,54.6 9.4,41.4 0.0,32.0 9.4,22.6 9.4,9.4 22.6,9.4'/%3E%3Cpolygon points='32.0,18.0 36.1,22.1 41.9,22.1 41.9,27.9 46.0,32.0 41.9,36.1 41.9,41.9 36.1,41.9 32.0,46.0 27.9,41.9 22.1,41.9 22.1,36.1 18.0,32.0 22.1,27.9 22.1,22.1 27.9,22.1'/%3E%3Cpath d='M0 0L9.4 9.4M64 0L54.6 9.4M0 64L9.4 54.6M64 64L54.6 54.6'/%3E%3C/svg%3E"),linear-gradient(250deg,var(--h1),var(--h2));color:var(--on-head);border-bottom:4px solid var(--sun);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header h1{font-size:1.7rem;font-weight:800}.brand{display:flex;align-items:center;gap:12px}#moon{width:52px;height:52px;flex:none}header small{display:block;font-size:.88rem;opacity:1}
+header h1{font-size:1.7rem;font-weight:800;line-height:1.3}header .sub{font-size:1rem;font-weight:700;color:#ffe9ae}.brand{display:flex;align-items:center;gap:12px}#moon{width:52px;height:52px;flex:none}header small{display:block;font-size:.88rem;opacity:1}
 main{max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;min-width:0;border:0;background:none;color:var(--muted);font:400 .72rem var(--fb);padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:8px}
@@ -76,7 +76,7 @@ nav button svg{color:var(--k)}nav button[aria-current="true"]{background:color-m
 </style>
 </head>
 <body>
-<header><div class="brand"><svg id="moon" viewBox="-26 -26 52 52" role="img"></svg><div><h1>منبري</h1><small id="today"></small></div></div><button class="btn" id="installBtn" hidden>ثبّته تطبيقًا</button></header>
+<header><div class="brand"><svg id="moon" viewBox="-26 -26 52 52" role="img"></svg><div><h1>منبري</h1><small class="sub">برنامج إدارة مشاريع المبلّغ</small><small id="today"></small></div></div><button class="btn" id="installBtn" hidden>ثبّته تطبيقًا</button></header>
 <main id="main"></main>
 <nav id="nav" aria-label="الأقسام"></nav>
 <dialog id="dlg"></dialog>
