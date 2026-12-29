@@ -82,6 +82,8 @@ class Doc {
     }
     return d;
   }
+  /* النص المجرّد: سطر لكل فقرة، ثم الهوامش */
+  plain() { return [this.body, this.notes?.documentElement].filter(Boolean).flatMap(x => [...x.getElementsByTagNameNS(W, 'p')]).map(p => this.text(p).replace(/\s+/g, ' ')).filter(t => t.trim()).join('\n'); }
   close() { Object.values(this.img).forEach(u => URL.revokeObjectURL(u)); }
 
   chain(id) { const out = []; for (let n = 0; id && this.styles[id] && n < 12; n++) { out.unshift(this.styles[id]); id = this.styles[id].base; } return out; }
