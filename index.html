@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منبري</title>
+<meta name="claude:search" content="منبري تطبيق لإدارة عمل المبلّغ والخطيب: مكتبة محاضرات بملفات Word، وتقويم مناسبات أهل البيت عليهم السلام، ومواعيد المجالس، وبنك عناوين، ودفتر فوائد. يعمل بالعربية على الهاتف والحاسوب.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: top bar, one column of sections, bottom tabs on phone, side rail on wide screens */
+:root{--bg:#f1f4f2;--card:#ffffff;--ink:#14231f;--muted:#5b6d67;--line:#d8e0dc;--dome:#0f5c4e;--on-dome:#ffffff;--gold:#9a7416;--mourn:#8c2f35;--joy:#1d7a4c;
+--fd:'Reem Kufi',sans-serif;--fb:'IBM Plex Sans Arabic',system-ui,sans-serif;--fr:'Amiri',serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1614;--card:#152320;--ink:#e6eeea;--muted:#93a7a0;--line:#27403a;--dome:#2a9d85;--on-dome:#06120f;--gold:#d9b45a;--mourn:#e07a80;--joy:#57c48a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1614;--card:#152320;--ink:#e6eeea;--muted:#93a7a0;--line:#27403a;--dome:#2a9d85;--on-dome:#06120f;--gold:#d9b45a;--mourn:#e07a80;--joy:#57c48a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--fb);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--fd);line-height:1.4;margin:0;text-wrap:balance}
+h2{font-size:1.3rem}h3{font-size:1.05rem}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:var(--dome);color:var(--on-dome);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:1.7rem}header small{display:block;font-size:.85rem;opacity:.9}
+main{max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font:500 .78rem var(--fb);padding:4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-radius:10px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="true"]{color:var(--dome);font-weight:600}
+@media(min-width:1100px){body{padding-bottom:0;padding-right:120px}nav{top:0;right:0;left:auto;width:120px;flex-direction:column;justify-content:center;gap:18px;border-top:0;border-left:1px solid var(--line)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.folder{text-align:right;cursor:pointer;font:600 .95rem var(--fb);color:var(--ink);border-top:4px solid var(--dome)}
+.folder small{display:block;color:var(--muted);font-weight:400}
+.btn{border:1px solid var(--dome);background:var(--dome);color:var(--on-dome);border-radius:9px;padding:7px 14px;font:500 .92rem var(--fb);cursor:pointer}
+.btn.alt{background:transparent;color:var(--dome)}
+.btn.del{background:transparent;border-color:var(--line);color:var(--mourn)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.occ{border-right:4px solid var(--joy)}.occ.m{border-right-color:var(--mourn)}
+.days{font:700 1.15rem var(--fd);color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:.88rem}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 10px;font-size:.8rem;color:var(--muted)}
+.warn{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:400 1rem var(--fb)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:8px 0 2px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(520px,94vw);max-height:90vh;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#reader{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+#reader .bar{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#rbody{overflow:auto;padding:20px 18px 120px;font-family:var(--fr);line-height:2;font-size:24px;max-width:820px;margin:0 auto;width:100%}
+#rbody table{border-collapse:collapse;display:block;overflow-x:auto}#rbody td{border:1px solid var(--line);padding:4px 8px}#rbody img{max-width:100%}
+#toast{position:fixed;bottom:96px;right:16px;left:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;display:none;z-index:30}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div><h1>منبري</h1><small id="today"></small></div><button class="btn" id="installBtn" hidden>ثبّته تطبيقًا</button></header>
+<main id="main"></main>
+<nav id="nav" aria-label="الأقسام"></nav>
+<dialog id="dlg"></dialog>
+<div id="reader">
+ <div class="bar">
+  <button class="btn" id="rclose">إغلاق</button>
+  <button class="btn alt" data-size="2">أكبر</button><button class="btn alt" data-size="-2">أصغر</button>
+  <button class="btn alt" id="rtimer">ابدأ المؤقّت</button><span class="days" id="rclock">00:00</span>
+ </div>
+ <div id="rbody"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+const MONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+// [شهر, يوم (0 = آخر الشهر), اسم, نوع m عزاء j فرح, ملف, عناوين]
+const OCC=[
+[1,1,'رأس السنة الهجرية وبدء موسم عاشوراء','m','hussein',['لماذا نحيي عاشوراء كل عام؟','محرّم موسم لمراجعة النفس']],
+[1,10,'يوم عاشوراء','m','hussein',['«إنما خرجت لطلب الإصلاح»: معالم المشروع الحسيني','الصلاة في ظهيرة عاشوراء']],
+[1,25,'شهادة الإمام السجاد','m','sajjad',['رسالة الحقوق دستور للعلاقات','الدعاء مدرسةً للتربية عند الإمام السجاد']],
+[2,7,'شهادة الإمام الحسن (رواية)','m','hasan',['صلح الإمام الحسن: قراءة في فقه المرحلة','الحلم قوّة لا ضعف']],
+[2,20,'أربعينية الإمام الحسين','m','hussein',['أخلاق الزائر وخدمة الزائرين','المشي إلى كربلاء وبناء المجتمع']],
+[2,28,'وفاة النبي الأكرم وشهادة الإمام الحسن','m','nabi',['حديث الثقلين وصيّة الرحيل','«وإنك لعلى خلق عظيم»']],
+[2,0,'شهادة الإمام الرضا','m','rida',['منهج الإمام الرضا في الحوار','حديث السلسلة الذهبية: التوحيد وشرطه']],
+[3,8,'شهادة الإمام العسكري','m','askari',['الإمام العسكري وتهيئة الأمة للغيبة']],
+[3,17,'المولد النبوي ومولد الإمام الصادق','j','nabi',['الرحمة المحمدية وأثرها في الأسرة','وحدة الأمة في ظل سيرة النبي']],
+[4,8,'ولادة الإمام العسكري','j','askari',['صفات الشيعة في وصايا الإمام العسكري']],
+[4,10,'وفاة السيدة فاطمة المعصومة','m','fikr',['دور المرأة العالمة في حفظ الدين']],
+[5,5,'ولادة السيدة زينب','j','usra',['زينب القدوة للمرأة المعاصرة']],
+[5,13,'الأيام الفاطمية (الرواية الأولى)','m','fatima',['الخطبة الفدكية: كنوز في التوحيد والتشريع']],
+[6,3,'شهادة السيدة الزهراء','m','fatima',['بيت فاطمة أنموذج الأسرة المؤمنة','الزهراء والدفاع عن الإمامة']],
+[6,13,'وفاة أم البنين','m','usra',['أم البنين وصناعة الأبناء']],
+[6,20,'ولادة السيدة الزهراء (يوم المرأة المسلمة)','j','fatima',['مكانة الأم في الإسلام','المودّة والرحمة في البيت']],
+[7,1,'ولادة الإمام الباقر','j','baqir',['الإمام الباقر وتأسيس الحركة العلمية']],
+[7,3,'شهادة الإمام الهادي','m','hadi',['الزيارة الجامعة: معرفة الإمام','الإمام الهادي ومواجهة الغلوّ']],
+[7,10,'ولادة الإمام الجواد','j','jawad',['الشباب والنضج المبكر: درس من الإمام الجواد']],
+[7,13,'ولادة أمير المؤمنين','j','ali',['العدالة في عهد الإمام لمالك الأشتر','علي الأب والمربّي']],
+[7,15,'وفاة السيدة زينب','m','hussein',['خطبة زينب: الإعلام الصادق في وجه التضليل']],
+[7,25,'شهادة الإمام الكاظم','m','kadhim',['كظم الغيظ وإدارة الانفعال','الثبات في السجن: العبادة والصبر']],
+[7,27,'المبعث النبوي الشريف','j','nabi',['«لأتمّم مكارم الأخلاق»: غاية البعثة']],
+[8,3,'ولادة الإمام الحسين','j','hussein',['محبة الحسين من العاطفة إلى السلوك']],
+[8,4,'ولادة أبي الفضل العباس','j','hussein',['الوفاء والإيثار: أدب العباس مع إمامه']],
+[8,5,'ولادة الإمام السجاد','j','sajjad',['مكارم الأخلاق في الصحيفة السجادية']],
+[8,11,'ولادة علي الأكبر (يوم الشباب)','j','usra',['هوية الشاب المؤمن في عصر الشاشات']],
+[8,15,'ولادة الإمام المهدي','j','mahdi',['الانتظار الإيجابي ومسؤولية المنتظر','طول العمر وشبهاته']],
+[9,1,'بداية شهر رمضان','j','akhlaq',['خطبة النبي في استقبال رمضان','الصوم وبناء الإرادة']],
+[9,10,'وفاة السيدة خديجة','m','usra',['خديجة: الزوجة الشريكة في الرسالة']],
+[9,15,'ولادة الإمام الحسن','j','hasan',['كريم أهل البيت وثقافة التكافل']],
+[9,19,'جرح أمير المؤمنين','m','ali',['وصية الإمام لولديه: «ونظم أمركم»']],
+[9,21,'شهادة أمير المؤمنين','m','ali',['«فزت وربّ الكعبة»: حسن العاقبة']],
+[9,23,'ليلة القدر (أرجى الليالي)','j','akhlaq',['ليلة القدر وصناعة المصير','التوبة وشروطها']],
+[10,1,'عيد الفطر','j','usra',['ما بعد رمضان: الثبات على الطاعة']],
+[10,8,'ذكرى هدم قبور البقيع','m','fikr',['زيارة القبور وتعظيم الشعائر: الدليل والحوار']],
+[10,25,'شهادة الإمام الصادق','m','sadiq',['الإمام الصادق وحوار المخالف','«كونوا دعاة لنا بغير ألسنتكم»']],
+[11,1,'ولادة السيدة المعصومة','j','usra',['تربية البنات في منهج أهل البيت']],
+[11,11,'ولادة الإمام الرضا','j','rida',['صفات المؤمن في كلمات الإمام الرضا']],
+[11,0,'شهادة الإمام الجواد','m','jawad',['علم الإمام ومناظرات الإمام الجواد']],
+[12,7,'شهادة الإمام الباقر','m','baqir',['طلب العلم فريضة: وصايا الإمام الباقر']],
+[12,9,'يوم عرفة وشهادة مسلم بن عقيل','m','akhlaq',['دعاء عرفة ومعرفة الله','مسلم بن عقيل: الأمانة والمبدأ']],
+[12,10,'عيد الأضحى','j','usra',['إبراهيم وإسماعيل: الحوار والطاعة']],
+[12,15,'ولادة الإمام الهادي','j','hadi',['الإمام الهادي وشبكة الوكلاء: التنظيم والتبليغ']],
+[12,18,'عيد الغدير','j','ali',['الغدير: البلاغ والحجّة','المؤاخاة يوم الغدير']],
+[12,24,'يوم المباهلة','j','fikr',['المباهلة: أدب الحوار وقوة اليقين']]
+];
+const FOLDERS=[['nabi','النبي محمد ﷺ'],['ali','أمير المؤمنين (ع)'],['fatima','السيدة الزهراء (ع)'],['hasan','الإمام الحسن (ع)'],['hussein','الإمام الحسين (ع)'],['sajjad','الإمام السجاد (ع)'],['baqir','الإمام الباقر (ع)'],['sadiq','الإمام الصادق (ع)'],['kadhim','الإمام الكاظم (ع)'],['rida','الإمام الرضا (ع)'],['jawad','الإمام الجواد (ع)'],['hadi','الإمام الهادي (ع)'],['askari','الإمام العسكري (ع)'],['mahdi','الإمام المهدي (عج)'],['fikr','الجانب الفكري'],['usra','الجانب الأسري'],['akhlaq','الأخلاق والعبادة'],['misc','متفرقات']];
+const THEMES={fikr:['الإلحاد وأسئلة الشباب','العلاقة بين العقل والنقل','وسائل التواصل وصناعة الرأي','مشكلة الشر وحكمة الله'],usra:['الطلاق المبكر: الأسباب والوقاية','الحوار بين الآباء والأبناء','الهاتف داخل البيت','صلة الرحم في زمن الانشغال'],akhlaq:['حفظ اللسان وآفاته','الأمانة في الوظيفة','برّ الوالدين','القناعة في زمن الاستهلاك']};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={tab:'home',folder:null,q:'',files:[],majalis:[],titles:[],notes:[],folders:[],settings:{offset:0},ideas:[]};
+let db=null,assets=null,downloads=null,sample=null,ready=false;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',5000)}
+
+/* التقويم */
+const hf=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});
+const dayUTC=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12);
+function hijri(t){const p=Object.fromEntries(hf.formatToParts(t+S.settings.offset*864e5).map(x=>[x.type,parseInt(x.value)]));return{d:p.day,m:p.month,y:p.year}}
+function upcoming(limit=380){const out=[],start=dayUTC();for(let i=0;i<limit;i++){const t=start+i*864e5,h=hijri(t),n=hijri(t+864e5);for(const o of OCC)if(o[0]===h.m&&(o[1]?o[1]===h.d:n.m!==h.m))out.push({o,t,in:i,h})}return out}
+const gfmt=t=>new Intl.DateTimeFormat('ar-IQ',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(t);
+const inDays=n=>n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':n<=10?`بعد ${n} أيام`:`بعد ${n} يومًا`;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const folderList=()=>[...FOLDERS,...S.folders.map(f=>[f.id,f.name])];
+const folderName=id=>(folderList().find(f=>f[0]===id)||[0,'متفرقات'])[1];
+
+/* التخزين */
+async function save(col,id,data){if(!db){toast('الحفظ غير متاح هنا. افتح التطبيق من رابطه وأنت مسجّل الدخول.');return false}
+ try{await db.collection(col).doc(id||undefined).set(data);return true}catch(e){toast(e.code==='quota_exceeded'?'امتلأت المساحة. احذف ملفات قديمة.':'تعذّر الحفظ. حاول ثانيةً.');return false}}
+async function remove(col,id){try{await db.collection(col).doc(id).delete();return true}catch(e){toast('تعذّر الحذف.');return false}}
+async function download(filename,data){if(!downloads){toast('التنزيل غير متاح في هذا العرض.');return}try{await downloads.save({filename,data})}catch(e){if(e.code!=='declined')toast('تعذّر التنزيل.')}}
+
+/* ملفات: تُحفظ البايتات الأصلية داخل غلاف JSON فتعود كما هي */
+const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function uploadFiles(list,folder){
+ if(!db||!assets){toast('رفع الملفات غير متاح هنا. افتح التطبيق من رابطه بحسابك.');return}
+ for(const f of list){
+  if(!/\.(docx|pdf)$/i.test(f.name)){toast(`«${f.name}»: ارفع Word بصيغة docx أو PDF. ملف doc القديم احفظه أولًا بصيغة docx.`);continue}
+  if(f.size>20*1048576){toast('الملف أكبر من 20 ميغابايت.');continue}
+  try{toast('جارٍ رفع '+f.name);
+   const blob=new Blob([JSON.stringify({name:f.name,b64:await toB64(f)})],{type:'application/json'});
+   const a=await assets.upload(blob);
+   if(await save('files',null,{folder,name:f.name,size:f.size,asset:a.id,at:Date.now()}))toast('حُفظ '+f.name);
+  }catch(e){toast('تعذّر رفع '+f.name+(e.message?' — '+e.message:''))}
+ }
+}
+async function fileBytes(file){const r=await fetch('/_blob/'+file.asset);if(!r.ok)throw 0;return fromB64((await r.json()).b64)}
+
+/* وضع المنبر */
+let size=24,timer=null,secs=0;
+async function openReader(html){$('#rbody').innerHTML=html;$('#rbody').scrollTop=0;$('#reader').style.display='flex'}
+async function readFile(f){
+ if(!/\.docx$/i.test(f.name)){toast('القراءة داخل التطبيق لملفات Word. نزّل ملف PDF لقراءته.');return}
+ if(!window.mammoth||!window.DOMPurify){toast('تعذّر تحميل أداة القراءة. نزّل الملف بدلًا من ذلك.');return}
+ try{const u=await fileBytes(f);const r=await mammoth.convertToHtml({arrayBuffer:u.buffer});
+  openReader(DOMPurify.sanitize(r.value,{FORBID_TAGS:['style','form','input','button'],FORBID_ATTR:['style']}))}
+ catch(e){toast('تعذّر فتح الملف.')}
+}
+$('#rclose').onclick=()=>{$('#reader').style.display='none';clearInterval(timer);timer=null;secs=0;$('#rclock').textContent='00:00';$('#rtimer').textContent='ابدأ المؤقّت'};
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=Math.min(48,Math.max(16,size+ +b.dataset.size));$('#rbody').style.fontSize=size+'px'});
+$('#rtimer').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('#rtimer').textContent='استأنف';return}$('#rtimer').textContent='أوقف';timer=setInterval(()=>{secs++;$('#rclock').textContent=String(secs/60|0).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},1000)};
+
+/* ملف التقويم */
+const icsText=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,'\\$&');
+function ics(events){const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//minbari//AR',...events.flatMap(e=>['BEGIN:VEVENT','UID:'+e.uid+'@minbari','DTSTAMP:'+stamp,
+ e.time?'DTSTART:'+e.date.replace(/-/g,'')+'T'+e.time.replace(':','')+'00':'DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),
+ 'SUMMARY:'+icsText(e.title),'LOCATION:'+icsText(e.place||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsText(e.title),'TRIGGER:'+e.alarm,'END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n')}
+
+/* النوافذ */
+function form(title,fields,onSave){const d=$('#dlg');
+ d.innerHTML=`<form><h2>${esc(title)}</h2>`+fields.map(([k,l,type,val,opts])=>`<label for="f_${k}">${l}</label>`+(type==='area'?`<textarea id="f_${k}" rows="4">${esc(val)}</textarea>`:type==='select'?`<select id="f_${k}">${opts.map(([v,n])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input id="f_${k}" type="${type}" value="${esc(val)}">`)).join('')+`<div class="row" style="margin-top:14px"><button class="btn" type="submit">احفظ</button><button class="btn alt" type="button" id="cancel">إلغاء</button></div></form>`;
+ d.querySelector('#cancel').onclick=()=>d.close();
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(fields.map(([k])=>[k,d.querySelector('#f_'+k).value.trim()]));if(await onSave(v)!==false)d.close()};
+ d.showModal()}
+const clean=o=>{const{id,...r}=o;return r};
+function majlisForm(m={}){form(m.id?'تعديل المجلس':'مجلس جديد',[
+ ['title','عنوان المحاضرة','text',m.title||''],['date','التاريخ','date',m.date||iso(dayUTC())],['time','الوقت','time',m.time||'19:00'],
+ ['place','المكان','text',m.place||''],['host','صاحب المجلس ورقمه','text',m.host||''],
+ ['file','المحاضرة المرتبطة','select',m.file||'',[['','— بلا ملف —'],...S.files.map(f=>[f.id,f.name])]],
+ ['note','ملاحظات (نوع الجمهور، المدة…)','area',m.note||'']],
+ async v=>{if(!v.title||!v.date){toast('اكتب العنوان والتاريخ.');return false}
+  const clash=S.majalis.find(x=>x.id!==m.id&&x.date===v.date&&x.time===v.time);
+  const repeat=v.place&&S.majalis.find(x=>x.id!==m.id&&x.place===v.place&&x.title===v.title);
+  const ok=await save('majalis',m.id,{...v,done:!!m.done});
+  if(ok&&clash)toast('تنبيه: لديك مجلس آخر في الوقت نفسه: '+clash.title);
+  else if(ok&&repeat)toast('تنبيه: سبق أن حجزت هذا العنوان في المكان نفسه بتاريخ '+repeat.date);
+  return ok})}
+function titleForm(t={}){form(t.id?'تعديل العنوان':'عنوان جديد',[
+ ['title','العنوان','text',t.title||''],['folder','الملف','select',t.folder||'misc',folderList()],
+ ['status','المرحلة','select',t.status||'فكرة',[['فكرة','فكرة'],['قيد التحضير','قيد التحضير'],['جاهزة','جاهزة'],['أُلقيت','أُلقيت']]],
+ ['axes','المحاور والشواهد','area',t.axes||'']],
+ v=>{if(!v.title){toast('اكتب العنوان.');return false}return save('titles',t.id,{...v,at:t.at||Date.now()})})}
+function noteForm(n={}){form(n.id?'تعديل':'قيد جديد',[
+ ['kind','النوع','select',n.kind||'فائدة',[['فائدة','فائدة'],['رواية','رواية'],['قصة','قصة'],['شعر','شعر ونعي'],['مسألة','سؤال من الجمهور']]],
+ ['text','النص','area',n.text||''],['source','المصدر (الكتاب والجزء والصفحة)','text',n.source||'']],
+ v=>{if(!v.text){toast('اكتب النص.');return false}return save('notes',n.id,{...v,at:n.at||Date.now()})})}
+
+/* اقتراح ذكي */
+async function suggest(topic,btn){
+ if(!sample){toast('الاقتراح الذكي غير متاح في هذا العرض. استعمل بنك العناوين أدناه.');return}
+ btn.disabled=true;btn.textContent='جارٍ التفكير…';
+ try{const v=await sample.json(`أنت مساعد خطيب ومبلّغ شيعي إمامي. اقترح خمسة عناوين محاضرات مناسبة لهذا الموضوع: «${topic}». لكل عنوان ثلاثة محاور قصيرة. لا تنقل نص رواية ولا تنسب قولًا لمعصوم من عندك. أعد JSON فقط بالشكل {"items":[{"title":"","axes":["","",""]}]}`);
+  S.ideas=(v.items||[]).slice(0,5).map(i=>({title:String(i.title||''),axes:(Array.isArray(i.axes)?i.axes:[]).map(String)}))}
+ catch(e){toast(e.code==='rate_limited'?'كثرت الطلبات، انتظر قليلًا.':'تعذّر الاقتراح الآن.')}
+ render()}
+
+/* العرض */
+const occCard=(x,actions=true)=>`<div class="card occ ${x.o[3]}"><div class="row"><div><h3>${esc(x.o[2])}</h3><div class="muted">${x.h.d} ${MONTHS[x.h.m-1]} — ${gfmt(x.t)}</div></div><span class="days">${inDays(x.in)}</span></div>${actions?`<div class="tabs" style="margin-top:8px"><button class="btn alt" data-a="openFolder" data-v="${x.o[4]}">محاضرات الملف (${S.files.filter(f=>f.folder===x.o[4]).length})</button><button class="btn alt" data-a="occTitles" data-v="${esc(x.o[2])}">عناوين مقترحة</button></div>`:''}</div>`;
+const empty=t=>`<div class="card muted">${t}</div>`;
+const delBtn=(col,id)=>`<button class="btn del" data-a="del" data-v="${col}/${id}">احذف</button>`;
+const fileCard=f=>`<div class="card"><div class="row"><div style="min-width:0;overflow-wrap:anywhere"><h3>${esc(f.name)}</h3><div class="muted">${esc(folderName(f.folder))} · ${Math.ceil(f.size/1024)} ك.ب</div></div></div><div class="tabs" style="margin-top:8px"><button class="btn" data-a="dl" data-v="${f.id}">نزّل</button><button class="btn alt" data-a="read" data-v="${f.id}">وضع المنبر</button><button class="btn alt" data-a="moveFile" data-v="${f.id}">انقل</button>${delBtn('files',f.id)}</div></div>`;
+const majCard=m=>{const f=S.files.find(x=>x.id===m.file);return `<div class="card"><div class="row"><div><h3>${esc(m.title)}</h3><div class="muted">${gfmt(Date.parse(m.date+'T12:00Z'))} · ${esc(m.time)} · ${esc(m.place)}</div>${m.host?`<div class="muted">${esc(m.host)}</div>`:''}${m.note?`<div class="muted">${esc(m.note)}</div>`:''}</div>${m.done?'<span class="chip">أُلقيت</span>':''}</div><div class="tabs" style="margin-top:8px">${f?`<button class="btn" data-a="read" data-v="${f.id}">افتح المحاضرة</button>`:''}<button class="btn alt" data-a="done" data-v="${m.id}">${m.done?'أعدها قادمة':'تمّ الإلقاء'}</button><button class="btn alt" data-a="editMaj" data-v="${m.id}">عدّل</button><button class="btn alt" data-a="icsMaj" data-v="${m.id}">ذكّرني</button>${delBtn('majalis',m.id)}</div></div>`};
+const upMaj=()=>S.majalis.filter(m=>!m.done&&m.date>=iso(dayUTC())).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+
+const views={
+home(){const occ=upcoming(60),maj=upMaj(),n=occ[0];
+ const late=maj.filter(m=>!m.file&&Date.parse(m.date+'T12:00Z')-dayUTC()<=3*864e5);
+ return `<div class="grid">${[['محاضرة محفوظة',S.files.length,'lib'],['مجلس قادم',maj.length,'maj'],['عنوان في الطريق',S.titles.filter(t=>t.status!=='أُلقيت').length,'titles'],['مجلس أُلقي',S.majalis.filter(m=>m.done).length,'maj']].map(([l,c,t])=>`<button class="card folder" data-a="go" data-v="${t}"><span class="days">${c}</span><small>${l}</small></button>`).join('')}</div>
+ ${late.length?`<div class="card warn">مجالس خلال ثلاثة أيام بلا محاضرة مرفقة: ${late.map(m=>esc(m.title)).join('، ')}</div>`:''}
+ ${n&&n.in<=7?`<div class="card warn"><b>${inDays(n.in)}:</b> ${esc(n.o[2])}. ${S.files.some(f=>f.folder===n.o[4])?'راجع محاضرتك.':'لا توجد محاضرة في ملفها بعد.'}</div>`:''}
+ <h2>أقرب المناسبات</h2>${occ.slice(0,3).map(x=>occCard(x)).join('')}
+ <h2>مجالسك القادمة</h2>${maj.slice(0,3).map(majCard).join('')||empty('لا مجالس قادمة. أضف مجلسك من قسم المجالس.')}
+ <div class="card"><h3>قبل أن تصعد المنبر</h3><div class="muted">حدّد الغاية بجملة واحدة · تحقّق من مصدر كل رواية · جهّز مثالًا من واقع الحضور · التزم بالوقت · اختم بعمل يسير يطبّقه السامع.</div></div>
+ <button class="btn alt" data-a="backup">نزّل نسخة احتياطية من بياناتك</button>`},
+lib(){if(S.folder){const fs=S.files.filter(f=>f.folder===S.folder).sort((a,b)=>b.at-a.at),custom=S.folders.some(f=>f.id===S.folder);
+  return `<div class="row"><button class="btn alt" data-a="back">كل الملفات</button><h2>${esc(folderName(S.folder))}</h2></div>
+  <div class="card"><label for="up">أضف ملفات Word (docx) أو PDF</label><input id="up" type="file" multiple accept=".docx,.pdf"></div>
+  ${fs.map(fileCard).join('')||empty('الملف فارغ. ارفع أول محاضرة من الخانة أعلاه.')}${custom&&!fs.length?delBtn('folders',S.folder):''}`}
+ return `<div class="row"><h2>مكتبة المحاضرات</h2><button class="btn" data-a="newFolder">ملف جديد</button></div>
+ <input id="search" type="search" placeholder="ابحث في أسماء المحاضرات" value="${esc(S.q)}">
+ <div id="libres">${libResults()}</div>`},
+occ(){const list=upcoming();let h=`<div class="row"><h2>المناسبات القادمة</h2><button class="btn" data-a="icsAll">أضفها إلى تقويم الهاتف</button></div>
+ <div class="card muted">الحساب فلكي (أم القرى) وقد يختلف عن رؤية الهلال. <label for="off">تصحيح التاريخ الهجري</label><select id="off">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${n===S.settings.offset?'selected':''}>${n>0?'+':''}${n} يوم</option>`).join('')}</select>وبعض تواريخ الوفيات والولادات فيها أكثر من رواية.</div>`,m=0;
+ for(const x of list){if(x.h.m!==m){m=x.h.m;h+=`<h2>${MONTHS[m-1]} ${x.h.y}</h2>`}h+=occCard(x)}return h},
+maj(){const up=upMaj(),rest=S.majalis.filter(m=>!up.includes(m)).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="row"><h2>مواعيد المجالس</h2><button class="btn" data-a="newMaj">أضف مجلسًا</button></div>${up.map(majCard).join('')||empty('لا مواعيد قادمة.')}${rest.length?`<h2>السجلّ</h2>${rest.map(majCard).join('')}`:''}`},
+titles(){const occ=upcoming(60).slice(0,6);
+ return `<div class="row"><h2>العناوين</h2><button class="btn" data-a="newTitle">أضف عنوانًا</button></div>
+ <div class="card"><h3>اقترح لي عناوين</h3><label for="topic">لمناسبة أو موضوع</label><input id="topic" value="${esc(S.topic??occ[0]?.o[2]??'')}"><div style="margin-top:8px"><button class="btn" data-a="suggest">اقترح خمسة عناوين</button></div></div>
+ ${S.ideas.map((i,k)=>`<div class="card"><h3>${esc(i.title)}</h3><div class="muted">${i.axes.map(esc).join(' · ')}</div><button class="btn alt" data-a="keepIdea" data-v="${k}">احفظه</button></div>`).join('')}
+ <h2>محفوظاتي</h2>${[...S.titles].sort((a,b)=>b.at-a.at).map(t=>`<div class="card"><div class="row"><h3>${esc(t.title)}</h3><span class="chip">${esc(t.status)}</span></div><div class="muted">${esc(folderName(t.folder))}</div>${t.axes?`<div class="muted" style="white-space:pre-wrap">${esc(t.axes)}</div>`:''}<div class="tabs" style="margin-top:8px"><button class="btn alt" data-a="editTitle" data-v="${t.id}">عدّل</button><button class="btn alt" data-a="schedule" data-v="${t.id}">حدّد له مجلسًا</button>${delBtn('titles',t.id)}</div></div>`).join('')||empty('لم تحفظ عنوانًا بعد.')}
+ <h2>بنك العناوين حسب المناسبة</h2>${occ.map(x=>`<div class="card"><div class="row"><h3>${esc(x.o[2])}</h3><span class="muted">${inDays(x.in)}</span></div>${x.o[5].map(t=>bankRow(t,x.o[4])).join('')}</div>`).join('')}
+ ${Object.entries(THEMES).map(([f,l])=>`<div class="card"><h3>${folderName(f)}</h3>${l.map(t=>bankRow(t,f)).join('')}</div>`).join('')}`},
+notes(){return `<div class="row"><h2>دفتر المبلّغ</h2><button class="btn" data-a="newNote">قيد جديد</button></div>
+ <div class="muted">للفوائد والروايات والقصص والشعر، وأسئلة الجمهور التي تحتاج جوابًا.</div>
+ ${[...S.notes].sort((a,b)=>b.at-a.at).map(n=>`<div class="card"><span class="chip">${esc(n.kind)}</span><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.text)}</div><div class="muted">${n.source?esc(n.source):'بلا مصدر — وثّقه قبل نقله'}</div><div class="tabs" style="margin-top:8px"><button class="btn alt" data-a="editNote" data-v="${n.id}">عدّل</button>${delBtn('notes',n.id)}</div></div>`).join('')||empty('الدفتر فارغ.')}`}
+};
+const bankRow=(t,f)=>`<div class="row" style="padding-top:8px;flex-wrap:nowrap"><span>${esc(t)}</span><button class="btn alt" data-a="keep" data-v="${esc(t)}" data-f="${f}">احفظ</button></div>`;
+function libResults(){if(S.q){const r=S.files.filter(f=>f.name.includes(S.q));return r.map(fileCard).join('')||empty('لا نتيجة.')}
+ return `<div class="grid">${folderList().map(([id,n])=>`<button class="card folder" data-a="openFolder" data-v="${id}">${esc(n)}<small>${S.files.filter(f=>f.folder===id).length} ملف</small></button>`).join('')}</div>`}
+
+const TABS=[['home','الرئيسية','M3 11l9-8 9 8M5 10v10h14V10'],['lib','المكتبة','M3 6h7l2 2h9v11H3z'],['occ','المناسبات','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['maj','المجالس','M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2'],['titles','العناوين','M9 18h6M10 21h4M12 3a6 6 0 00-3 11v1h6v-1a6 6 0 00-3-11z'],['notes','الدفتر','M6 3h12v18H6zM9 8h6M9 12h6M9 16h4']];
+function render(){
+ const a=document.activeElement,keep=a&&a.id&&$('#main').contains(a)?[a.id,a.value,a.selectionStart]:null;
+ const h=hijri(dayUTC());$('#today').textContent=`${gfmt(dayUTC())} · ${h.d} ${MONTHS[h.m-1]} ${h.y}`;
+ $('#nav').innerHTML=TABS.map(([k,n,p])=>`<button data-a="go" data-v="${k}" aria-current="${S.tab===k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${n}</button>`).join('');
+ $('#main').innerHTML=(ready&&!db?'<div class="card warn">أنت ترى معاينة بلا حفظ. افتح التطبيق من رابطه وأنت مسجّل الدخول.</div>':'')+views[S.tab]();
+ if(keep&&keep[0]!=='up'&&keep[0]!=='off'){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}
+}
+
+document.addEventListener('input',e=>{if(e.target.id==='search'){S.q=e.target.value;$('#libres').innerHTML=libResults()}if(e.target.id==='topic')S.topic=e.target.value});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='up'){const l=[...e.target.files];e.target.value='';await uploadFiles(l,S.folder)}
+ if(e.target.id==='off'){S.settings.offset=+e.target.value;render();await save('settings','main',{offset:S.settings.offset})}
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const{a,v}=b.dataset,find=k=>S[k].find(x=>x.id===v);
+ const go=t=>{S.tab=t;scrollTo(0,0);render()};
+ if(a==='go'){S.folder=null;go(v)}
+ else if(a==='openFolder'){S.folder=v;go('lib')}
+ else if(a==='back'){S.folder=null;render()}
+ else if(a==='newFolder')form('ملف جديد',[['name','اسم الملف','text','']],x=>x.name?save('folders',null,{name:x.name}):false);
+ else if(a==='occTitles'){S.topic=v;S.ideas=[];go('titles')}
+ else if(a==='suggest')suggest($('#topic').value.trim(),b);
+ else if(a==='keep'){if(await save('titles',null,{title:v,folder:b.dataset.f,status:'فكرة',axes:'',at:Date.now()}))toast('أُضيف إلى محفوظاتك.')}
+ else if(a==='keepIdea'){const i=S.ideas[v];if(await save('titles',null,{title:i.title,folder:'misc',status:'فكرة',axes:i.axes.join('\n'),at:Date.now()}))toast('أُضيف إلى محفوظاتك.')}
+ else if(a==='newTitle')titleForm();else if(a==='editTitle')titleForm(find('titles'));
+ else if(a==='schedule')majlisForm({title:find('titles').title});
+ else if(a==='newNote')noteForm();else if(a==='editNote')noteForm(find('notes'));
+ else if(a==='newMaj')majlisForm();else if(a==='editMaj')majlisForm(find('majalis'));
+ else if(a==='done'){const m=find('majalis');await save('majalis',m.id,{...clean(m),done:!m.done})}
+ else if(a==='icsMaj'){const m=find('majalis');download('majlis.ics',ics([{uid:m.id,date:m.date,time:m.time,title:'مجلس: '+m.title,place:m.place,alarm:'-P1D'}]))}
+ else if(a==='icsAll')download('monasabat.ics',ics(upcoming().map(x=>({uid:iso(x.t)+'-'+OCC.indexOf(x.o),date:iso(x.t),title:x.o[2],alarm:'-P3D'}))));
+ else if(a==='dl'){const f=find('files');try{await download(f.name,await fileBytes(f))}catch{toast('تعذّر جلب الملف.')}}
+ else if(a==='read')readFile(find('files'));
+ else if(a==='moveFile'){const f=find('files');form('نقل الملف',[['folder','إلى','select',f.folder,folderList()]],x=>save('files',f.id,{...clean(f),folder:x.folder}))}
+ else if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط ثانيةً للحذف';return}
+  const[col,id]=v.split('/');const f=col==='files'&&S.files.find(x=>x.id===id);
+  if(await remove(col,id)){if(f&&assets)assets.delete(f.asset).catch(()=>{});if(col==='folders'){S.folder=null;render()}}}
+ else if(a==='backup'){const{files,majalis,titles,notes,folders}=S;download('minbari-backup.json',JSON.stringify({files,majalis,titles,notes,folders},null,1))}
+});
+
+render();
+(async()=>{
+ const use=async n=>{try{return window.claude?await window.claude.use(n):null}catch{return null}};
+ [db,assets,downloads,sample]=await Promise.all(['db','assets','downloads','sample'].map(use));
+ ready=true;render();
+ if(db){for(const c of ['files','majalis','titles','notes','folders'])db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>toast('تعذّر تحميل البيانات.'));
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){S.settings={offset:+s.data().offset||0};render()}},()=>{})}
+ const desk=await use('desktop');
+ try{if(desk&&await desk.install.state()==='available'){const b=$('#installBtn');b.hidden=false;b.onclick=()=>desk.install.request().catch(()=>{})}}catch{}
+})();
+</script>
+</body>
+</html>
