@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>منبري</title>
 <meta name="claude:search" content="منبري تطبيق لإدارة عمل المبلّغ والخطيب: مكتبة محاضرات بملفات Word تُفتح وتُعدّل داخله، وتقويم مناسبات أهل البيت عليهم السلام، ومواعيد المجالس وسجلّ ما قُرئ منها، ومخطّط للمواسم، وبطاقة منبر بمؤقّت، وبنك عناوين، ودفتر فوائد. يعمل بالعربية على الهاتف والحاسوب.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/png" href="icon-256.png">
+<link rel="apple-touch-icon" href="icon-256.png">
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* layout: top bar, one column of sections, bottom tabs on phone, side rail on wide screens. Dome-tile turquoise and lapis with gold, eight-point star as the recurring shape */
@@ -556,6 +559,7 @@ render();
  if(db){for(const c of ['files','majalis','titles','notes','folders','cards','seasons'])db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>toast('تعذّر تحميل البيانات.'));
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){S.settings={offset:+s.data().offset||0};render()}},()=>{})}
  const desk=await use('desktop');
+ if(desk?.app)try{const u=new Uint8Array(await(await fetch('icon-256.png')).arrayBuffer());let t='';u.forEach(c=>t+=String.fromCharCode(c));await desk.app.dock.setIcon('data:image/png;base64,'+btoa(t))}catch{}
  try{if(desk&&await desk.install.state()==='available'){const b=$('#installBtn');b.hidden=false;b.onclick=()=>desk.install.request().catch(()=>{})}}catch{}
 })();
 </script>
