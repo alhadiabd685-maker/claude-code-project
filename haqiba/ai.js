@@ -24,7 +24,13 @@ const RULES = `أنت مصمّم حقائب تدريبية خبير تكتب ب�
 - عناوين قصيرة جذّابة، وجمل قصيرة، وتشكيل عند اللبس فقط. استعمل **نص** لإبراز مصطلح مهم باعتدال.`;
 const ERR = {not_granted: 'لم يُسمح للتطبيق باستخدام Claude. أعد فتح الصفحة واختر السماح.', rate_limited: 'بلغت حدّ الاستخدام الآن. انتظر قليلًا ثم أعد المحاولة.', session_expired: 'انتهت جلستك. سجّل الدخول من جديد.', invalid_json: 'وصل الرد ناقصًا. أعد المحاولة، أو اطلب محتوى أقصر.', refused: 'اعتذر Claude عن هذا الطلب. عدّل الصياغة.', prompt_too_large: 'النص طويل جدًا. قسّمه إلى أجزاء.', cancelled: 'أُوقف التوليد.', sampling_disabled: 'Claude غير متاح لهذا الحساب.'};
 const msg = e => ERR[e?.code] || (e?.code ? 'تعذّر الاتصال بـ Claude. أعد المحاولة.' : e?.message || 'حدث خطأ غير متوقّع.');
-const json = (p, o) => sample.json(p, {cache: false, ...o});
+/* إن انقطع الطلب لأن الصفحة غابت أو انقطع الاتصال أُعيد مرة واحدة عند العودة */
+let slept = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) slept++; });
+const back = signal => new Promise((ok, no) => {
+  const end = f => { document.removeEventListener('visibilitychange', see); removeEventListener('online', see); signal?.removeEventListener('abort', stop); f(); }, see = () => { if (!document.hidden && navigator.onLine) end(ok); }, stop = () => end(() => no({code: 'cancelled'}));
+  if (signal?.aborted) return no({code: 'cancelled'}); document.addEventListener('visibilitychange', see); addEventListener('online', see); signal?.addEventListener('abort', stop); see();
+});
+const json = async (p, o = {}) => { const n = slept, go = () => sample.json(p, {cache: false, ...o}); try { return await go(); } catch (e) { if (e?.code !== 'upstream_error' || n === slept && !document.hidden && navigator.onLine) throw e; await back(o.signal); return go(); } };
 const ctx = k => `البرنامج: ${k.title}\nالمجال: ${k.field || '—'}\nالفئة: ${k.audience || '—'}\nالمستوى: ${k.level || '—'}\nالهدف العام: ${k.goal || '—'}${k.brief ? `\n\nموجز صاحب الحقيبة، وهو مقدَّم على كل قاعدة أسلوبية أخرى:\n${k.brief}` : ''}`;
 
 async function pool(a, n, fn) { let i = 0; await Promise.all(Array.from({length: Math.min(n, a.length)}, async () => { while (i < a.length) { const j = i++; await fn(a[j], j); } })); }
@@ -34,8 +40,8 @@ async function unit(k, u, m, signal, parts) {
   const o = Kit.cleanUnit({...u, blocks: r?.blocks, takeaways: r?.takeaways}); if (!o.blocks.length) throw {code: 'invalid_json'}; return o;
 }
 /* التوليد على مرحلتين: خطة البرنامج، ثم كل وحدة على حدة */
-async function generate(f, step, signal) {
-  if (f.map) return fromMap(f, step, signal);
+async function generate(f, step, signal, at) {
+  if (f.map) return fromMap(f, step, signal, at);
   const total = Math.round(f.days * f.hours * 60);
   step('plan', 'run', 'تصميم خطة البرنامج وأهدافه');
   const p = await json(`${RULES}\n\nصمّم خطة حقيبة تدريبية.\nالموضوع: ${f.title}\nالفئة: ${f.audience || 'حدّدها بما يناسب'}\nالمستوى: ${f.level || 'حدّده'}\nالأيام: ${f.days}، وساعات التدريب الصافية كل يوم: ${f.hours}\nعدد الوحدات: ${f.units}\n${f.extra ? `طلبات خاصة: ${f.extra}\n` : ''}${f.brief ? `\nموجز صاحب الحقيبة، وهو مقدَّم على كل قاعدة أسلوبية أخرى:\n${f.brief}\n` : ''}\nأعد JSON فقط: {"title":"اسم جذّاب للبرنامج لا يزيد على 5 كلمات","subtitle":"سطر تعريفي","field":"المجال","audience":"","level":"","goal":"الهدف العام في جملة","prereq":"ما يحتاجه المتدرب قبل الحضور","objectives":["5 أهداف تفصيلية"],"units":[{"day":1,"title":"عنوان قصير","summary":"سطر واحد","objectives":["هدفان أو ثلاثة"],"minutes":60}],"exam":[{"q":"","o":["","","",""],"c":0}]}\nمجموع minutes يساوي ${total}، وعدد أسئلة exam عشرة تغطي كل الوحدات، مع تنويع موضع الإجابة الصحيحة.`, {signal});
@@ -47,10 +53,11 @@ async function generate(f, step, signal) {
   return {kit: k, bad};
 }
 /* التأليف من خارطة اعتمدها صاحبها: الوحدات، ثم الاختبار القبلي والبعدي */
-async function fromMap(f, step, signal) {
-  const m = f.map, k = Kit.normalize(Outline.toKit(m, f)); let bad = 0, last;
-  k.units.forEach(u => step(u.id, 'wait', u.title)); step('exam', 'wait', 'الاختبار القبلي والبعدي');
-  await pool(k.units.map((u, i) => i), 2, async i => { const u = k.units[i], p = m.units[i]; step(u.id, 'run'); try { k.units[i] = {...await unit(k, u, p.min, signal, p.parts.length ? p.parts : null), id: u.id, day: u.day}; step(u.id, 'ok'); } catch (e) { if (e?.code === 'cancelled') throw e; bad++; last = e; step(u.id, 'bad'); } });
+/* at: ما أُنجز قبل انقطاع سابق، وat.save تحفظ كل وحدة حين تكتمل */
+async function fromMap(f, step, signal, at = {}) {
+  const m = f.map, k = Kit.normalize(at.kit || Outline.toKit(m, f)), ok = at.done || []; let bad = 0, last;
+  k.units.forEach((u, i) => step(u.id, ok.includes(i) ? 'ok' : 'wait', u.title)); step('exam', 'wait', 'الاختبار القبلي والبعدي');
+  await pool(k.units.map((u, i) => i).filter(i => !ok.includes(i)), 2, async i => { const u = k.units[i], p = m.units[i]; step(u.id, 'run'); try { k.units[i] = {...await unit(k, u, p.min, signal, p.parts.length ? p.parts : null), id: u.id, day: u.day}; step(u.id, 'ok'); ok.push(i); at.save?.(k, ok); } catch (e) { if (e?.code === 'cancelled') throw e; bad++; last = e; step(u.id, 'bad'); } });
   if (bad === k.units.length) throw last;
   step('exam', 'run'); try { k.exam = await exam(k, 10, signal); step('exam', 'ok'); } catch (e) { if (e?.code === 'cancelled') throw e; step('exam', 'bad'); }
   return {kit: k, bad};
