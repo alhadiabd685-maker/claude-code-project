@@ -59,7 +59,8 @@ function normalize(k) {
   o.exam = clean({type: 'quiz', items: k?.exam}).items; if (!arr(k?.exam).length) o.exam = [];
   o.logo = str(k?.logo, 40).replace(/\W/g, ''); o.cover = str(k?.cover, 40).replace(/\W/g, '');
   const d = k?.design || {}, base = Design.ofTheme(d.theme);
-  o.design = {...base, c: [0, 1, 2].map(i => /^#[0-9a-f]{6}$/i.test(d.c?.[i]) ? d.c[i].toLowerCase() : base.c[i]), head: Design.FONTS[d.head] ? d.head : base.head, body: Design.FONTS[d.body] ? d.body : base.body, art: Design.ARTS[d.art] ? d.art : base.art, layout: Design.LAYOUTS[d.layout] ? d.layout : base.layout, r: d.r != null && Number.isFinite(+d.r) ? Math.max(0, Math.min(24, +d.r)) : base.r, seed: Math.round(+d.seed) || 3};
+  o.design = {...base, c: [0, 1, 2].map(i => /^#[0-9a-f]{6}$/i.test(d.c?.[i]) ? d.c[i].toLowerCase() : base.c[i]), head: Design.FONTS[d.head] ? d.head : base.head, body: Design.FONTS[d.body] ? d.body : base.body, art: Design.ARTS[d.art] ? d.art : base.art, layout: Design.LAYOUTS[d.layout] ? d.layout : base.layout, r: d.r != null && Number.isFinite(+d.r) ? Math.max(0, Math.min(24, +d.r)) : base.r, seed: Math.round(+d.seed) || 3, hs: Design.HEADS[d.hs] ? d.hs : 'glyph', den: Design.DENS[d.den] ? d.den : 'mid', tone: Design.TONES[d.tone] ? d.tone : 'tint', mask: Design.MASKS[d.mask] ? d.mask : 'none', icons: arr(d.icons).filter(i => typeof i === 'string' && Object.hasOwn(ICONS, i)).slice(0, 12)};
+  o.brief = str(k?.brief, 5000); o.photos = arr(k?.photos).map(i => str(i, 40).replace(/\W/g, '')).filter(Boolean).slice(0, 12);
   o.opts = {}; for (const f in OPT) o.opts[f] = k?.opts?.[f] !== false;
   o.units = arr(k?.units).map(cleanUnit);
   /* سجلّ الصور: المعرّف المحلي ← معرّف الملف المرفوع أو البيانات نفسها */
@@ -129,7 +130,7 @@ function skeleton(f) {
     return {id: id(), day: Math.floor(i * days / n) + 1, title: f.titles?.[i] || 'عنوان ' + ord(i), summary: '', objectives: [], takeaways: [], blocks: [
       mk('activity', .1, {h: i ? 'سؤال افتتاحي' : 'تعارف وكسر جمود', mode: i ? 'open' : 'ice', lines: 0}), mk('text', .12, {h: 'المفهوم الأساسي'}), mk('diagram', .12, {h: 'النموذج'}), mk('steps', .14, {h: 'خطوات التطبيق'}), mk('activity', .24, {h: 'تطبيق جماعي', mode: 'group'}), mk('case', .2, {h: 'حالة للتحليل'}), mk('check', .08, {h: 'تحقّق من إتقانك'})]};
   });
-  return normalize({title: f.title, audience: f.audience, level: f.level, field: f.field, org: f.org, trainer: f.trainer, design: f.design, units});
+  return normalize({title: f.title, audience: f.audience, level: f.level, field: f.field, org: f.org, trainer: f.trainer, design: f.design, brief: f.brief, units});
 }
 return {B, CALL, MODE, DIA, OPT, id, blank, clean, cleanUnit, normalize, mins, dur, hm, count, ord, dayName, timetable, total, balance, audit, skeleton, empty};
 })();

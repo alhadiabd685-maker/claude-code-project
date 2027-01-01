@@ -35,8 +35,32 @@ const THEMES = [
   {id: 'qubba', name: 'قبّة', for: 'المؤسسات الرسمية والجامعات', c: ['#3a2f5b', '#a98f5d', '#8d2b3f'], head: 'Amiri', body: 'IBM Plex Sans Arabic', art: 'muqarnas', layout: 'side', r: 3},
   {id: 'marsa', name: 'مرسى', for: 'خدمة العملاء والمبيعات', c: ['#00626e', '#6fc1b8', '#f0604d'], head: 'Tajawal', body: 'Tajawal', art: 'mosaic', layout: 'full', r: 12},
 ];
-const ARTS = {muqarnas: 'مقرنصات', girih: 'نجمة ثمانية', mosaic: 'فسيفساء', bauhaus: 'أشكال هندسية', waves: 'كثبان', orbit: 'مدارات', lines: 'خطوط'};
-const LAYOUTS = {top: 'زخرفة في الأعلى', low: 'زخرفة في الأسفل', full: 'زخرفة كاملة ولوحة', side: 'شريط جانبي'};
+const ARTS = {muqarnas: 'مقرنصات', girih: 'نجمة ثمانية', mosaic: 'فسيفساء', bauhaus: 'أشكال هندسية', waves: 'كثبان', orbit: 'مدارات', lines: 'خطوط', sadu: 'سدو', topo: 'تضاريس', paper: 'ورق مقصوص', huruf: 'حروف من العنوان', rumuz: 'رموز الموضوع'};
+const LAYOUTS = {top: 'زخرفة في الأعلى', low: 'زخرفة في الأسفل', full: 'زخرفة كاملة ولوحة', side: 'شريط جانبي', arch: 'نافذة عقد', frame: 'إطار كامل', type: 'عنوان ضخم'};
+const HEADS = {glyph: 'علامة صغيرة', band: 'شريط ملوّن', rule: 'خط سفلي', mark: 'تظليل قلم'};
+const DENS = {airy: {n: 'مريحة', fs: 16.5, lh: 2, gp: 27}, mid: {n: 'متوازنة', fs: 15.5, lh: 1.85, gp: 20}, dense: {n: 'مكثّفة', fs: 14, lh: 1.68, gp: 13}};
+const TONES = {tint: 'مسحة من لونك', duo: 'بلونين', mono: 'أبيض وأسود', natural: 'كما هي'};
+const MASKS = {none: 'تملأ المساحة', arch: 'داخل عقد', circle: 'داخل دائرة', star: 'داخل نجمة', strips: 'شرائح متدرّجة'};
+/* مجالات البرامج: كلمات تدلّ عليها، والتصميم الأقرب، ورموز تُرسم في الزخرفة */
+const TOPICS = [
+  [/قرآن|قران|حديث|فقه|إسلام|اسلام|دعو|خطيب|خطاب[ةه]|عقيد|تجويد|ديني|حسيني|تزكي|أخلاق/, 'zukhruf', ['moon', 'book', 'lamp', 'scroll', 'bank', 'star', 'heart', 'pen']],
+  [/تقني|رقمي|برمج|حاسوب|ذكاء|بيانات|سيبران|إلكترون|الكترون|تطبيقات/, 'madar', ['cpu', 'code', 'cloud', 'data', 'bot', 'laptop', 'phone', 'shield']],
+  [/أطفال|اطفال|طفل|معلم|مدرس|تعليم|تدريس|طلاب|صف|مناهج|تربو/, 'mukaab', ['grad', 'school', 'pencil', 'book', 'apple', 'bag', 'ruler', 'bulb']],
+  [/صح[ةي]|طب|تمريض|إسعاف|اسعاف|مريض|دواء|تغذي|غذاء/, 'waha', ['pulse', 'steth', 'pill', 'hospital', 'heart', 'leaf', 'apple', 'care']],
+  [/بيئ|زراع|مياه|طاق[ةه]|استدام/, 'waha', ['leaf', 'sprout', 'trees', 'drop', 'sun', 'recycle', 'globe', 'mountain']],
+  [/أسر|اسر|زوج|والد|إرشاد|ارشاد|علاق|نفسي|عاطف/, 'rumman', ['heart', 'home', 'care', 'baby', 'chat', 'ear', 'smile', 'brain']],
+  [/مبيع|عملاء|خدم[ةه]|تسويق|بيع|متجر|ضياف/, 'marsa', ['shake', 'shop', 'head', 'smile', 'store', 'chart', 'chat', 'star']],
+  [/مال|محاسب|ميزاني|استثمار|ادخار|اقتصاد|بنك/, 'qubba', ['coins', 'wallet', 'chart', 'bank', 'calc', 'scale', 'key', 'target']],
+  [/قانون|حوكم|امتثال|رقاب|تدقيق|إداري|اداري|رسمي/, 'qubba', ['scale', 'gavel', 'stamp', 'bank', 'shield', 'file', 'search', 'check']],
+  [/سلام[ةه]|أمن|امن|حريق|مخاطر|طوارئ/, 'hibr', ['hat', 'shield', 'siren', 'flame', 'warn', 'search', 'check', 'map']],
+  [/إعلام|اعلام|صحاف|كتاب[ةه]|تصوير|تصميم|محتوى|مونتاج/, 'hibr', ['camera', 'mega', 'news', 'video', 'pen', 'mic', 'palette', 'eye']],
+  [/هندس|صيان|مصنع|إنتاج|انتاج|جود[ةه]|لوجست|نقل/, 'majlis', ['wrench', 'draft', 'factory', 'cog', 'truck', 'gauge', 'check', 'ruler']],
+  [/وقت|إنتاجي|انتاجي|أولويات|تنظيم|تخطيط/, 'marsa', ['hour', 'alarm', 'cal', 'target', 'check', 'route', 'flag', 'sun']],
+  [/إلقاء|القاء|عرض|تواصل|حوار|تفاوض|إقناع|اقناع/, 'fusayfsa', ['mic', 'chat', 'ear', 'present', 'mega', 'smile', 'users', 'bulb']],
+  [/قياد|إدار|ادار|فريق|استراتيج|قرار/, 'majlis', ['crown', 'compass', 'mountain', 'flag', 'users', 'trophy', 'route', 'target']],
+];
+const ICONS0 = ['target', 'bulb', 'rocket', 'puzzle', 'star', 'compass', 'route', 'sprout'];
+const topic = t => { const x = TOPICS.find(x => x[0].test(t || '')); return x ? {theme: x[1], icons: x[2]} : {theme: 'majlis', icons: ICONS0}; };
 
 /* يحوّل إعدادات التصميم إلى مجموعة الألوان المشتقّة */
 function tokens(d) {
@@ -45,7 +69,7 @@ function tokens(d) {
   return {p, s, a, W, ink, mute: mix(ink, W, .36), line: mix(p, W, .8),
     pt: mix(p, W, .92), pt2: mix(p, W, .84), pd: mix(p, '#000000', .28), pl: mix(p, W, .22), st: mix(s, W, .78), at: mix(a, W, .86),
     op: on(p), oa: on(a, ink), os: on(s, ink), ax: readable(a), px: readable(p), sx: readable(s),
-    ap: readable(a, p, 3.2), head: d.head, body: d.body, r: d.r, hw: FONTS[d.head].w.at(-1), bw: FONTS[d.body].w.at(-1)};
+    ap: readable(a, p, 3.2), head: d.head, body: d.body, r: d.r, hs: d.hs || 'glyph', den: DENS[d.den] || DENS.mid, icons: d.icons?.length ? d.icons : ICONS0, hw: FONTS[d.head].w.at(-1), bw: FONTS[d.body].w.at(-1)};
 }
 
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -103,6 +127,55 @@ const ART = {
     }
     return o + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(m * .055)}" fill="${C.a}"/>`;
   },
+  /* نسيج السدو: أشرطة أفقية من مثلثات ومعيّنات وأسنان */
+  sadu(w, h, C, R) {
+    const n = Math.max(1, Math.round(w / 74)), u = w / n, cols = [C.p, C.a, C.pd, C.s, C.W]; let o = '', y = 0, last = -1;
+    while (y < h) {
+      let k; do k = Math.floor(R() * 5); while (k === last); last = k;
+      const f = cols[Math.floor(R() * 4)]; let g; do g = cols[Math.floor(R() * 5)]; while (contrast(f, g) < 1.5);
+      const H = [u * .8, u, u * .2, u * .34, u * .5][k]; o += `<rect y="${f1(y)}" width="${w}" height="${f1(H + 1)}" fill="${f}"/>`;
+      for (let i = -1; i <= n; i++) { const x = i * u, c = x + u / 2;
+        if (k === 0) o += `<path d="M${f1(x)} ${f1(y + H)}L${f1(c)} ${f1(y)}L${f1(x + u)} ${f1(y + H)}Z" fill="${g}"/><path d="M${f1(x + u * .28)} ${f1(y + H)}L${f1(c)} ${f1(y + H * .46)}L${f1(x + u * .72)} ${f1(y + H)}Z" fill="${f}"/>`;
+        if (k === 1) o += `<path d="M${f1(c)} ${f1(y + H * .04)}L${f1(x + u * .96)} ${f1(y + H / 2)}L${f1(c)} ${f1(y + H * .96)}L${f1(x + u * .04)} ${f1(y + H / 2)}Z" fill="${g}"/><path d="M${f1(c)} ${f1(y + H * .26)}L${f1(x + u * .74)} ${f1(y + H / 2)}L${f1(c)} ${f1(y + H * .74)}L${f1(x + u * .26)} ${f1(y + H / 2)}Z" fill="${C.a === g ? C.p : C.a}"/>`;
+        if (k === 3) o += `<path d="M${f1(x)} ${f1(y)}h${f1(u / 4)}v${f1(H)}h-${f1(u / 4)}ZM${f1(c)} ${f1(y)}h${f1(u / 4)}v${f1(H)}h-${f1(u / 4)}Z" fill="${g}"/>`;
+        if (k === 4) o += `<path d="M${f1(x)} ${f1(y)}L${f1(c)} ${f1(y + H * .7)}L${f1(x + u)} ${f1(y)}" fill="none" stroke="${g}" stroke-width="${f1(u * .11)}"/>`; }
+      y += H; o += `<rect y="${f1(y - u * .03)}" width="${w}" height="${f1(u * .05)}" fill="${C.W}" fill-opacity=".75"/>`; y += u * .03;
+    }
+    return o;
+  },
+  /* خطوط ارتفاع كخرائط التضاريس */
+  topo(w, h, C, R) {
+    let o = `<rect width="${w}" height="${h}" fill="${C.p}"/>`; const m = Math.max(w, h), N = 13;
+    const peaks = [[w * (.12 + R() * .3), h * (.15 + R() * .3)], [w * (.6 + R() * .35), h * (.6 + R() * .3)]];
+    for (let i = 0; i < N; i++) peaks.forEach(([cx, cy], q) => { const t = i / (N - 1), r = m * (q ? .62 : .5) * (1 - t) ** 1.15 + m * .022, a = q * 2.1; let d = '';
+      for (let j = 0; j <= 72; j++) { const A = j / 72 * Math.PI * 2, rr = r * (1 + .2 * Math.sin(2 * A + a + t * .9) + .11 * Math.sin(3 * A - a + t * 1.6) + .05 * Math.sin(5 * A + a * 2)); d += `${j ? 'L' : 'M'}${f1(cx + rr * Math.cos(A))} ${f1(cy + rr * Math.sin(A))}`; }
+      const top = i === N - 1; o += `<path d="${d}Z" fill="${top ? C.a : mix(q ? C.pd : C.p, C.s, t * .85)}" stroke="${i % 4 === 2 ? C.a : C.W}" stroke-opacity="${i % 4 === 2 ? .95 : .38}" stroke-width="${i % 4 === 2 ? 2.4 : 1.2}"/>`; });
+    return o;
+  },
+  /* طبقات ورق مقصوص تحيط بضوء في الوسط */
+  paper(w, h, C, R) {
+    const N = 6, cx = w * (.42 + R() * .16), cy = h * (.42 + R() * .16); let o = `<rect width="${w}" height="${h}" fill="${mix(C.a, C.W, .25)}"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(Math.min(w, h) * .13)}" fill="${C.W}" fill-opacity=".85"/>`;
+    const f = [mix(C.s, C.W, .55), mix(C.s, C.W, .15), mix(C.s, C.p, .4), C.pl, C.p, C.pd];
+    for (let i = 0; i < N; i++) { const t = (i + 1) / N, a = R() * 6.3, b = R() * 6.3, e = R() * 6.3, P = [];
+      for (let j = 0; j < 90; j++) { const A = j / 90 * Math.PI * 2, k = (.24 + .36 * t) * (1 + .13 * Math.sin(3 * A + a) + .09 * Math.sin(5 * A + b) + .05 * Math.sin(8 * A + e)); P.push(f1(cx + w * k * Math.cos(A)) + ' ' + f1(cy + h * k * Math.sin(A))); }
+      const d = `M-20 -20H${w + 20}V${h + 20}H-20ZM${P.join('L')}Z`; [[14, .1], [8, .13], [3, .17]].forEach(([y, q]) => { o += `<path d="${d}" fill-rule="evenodd" fill="#000" fill-opacity="${q}" transform="translate(0 ${y})"/>`; });
+      o += `<path d="${d}" fill-rule="evenodd" fill="${f[i]}"/>`; }
+    return o;
+  },
+  /* حروف عنوان البرنامج نفسه، مكبّرة ومقصوصة */
+  huruf(w, h, C, R) {
+    const L = [...new Set(String(C.word || 'حقيبة').replace(/[^\u0621-\u064Aa-zA-Z]/g, ''))], A = L.length ? L : ['ح'], n = Math.max(1, Math.round(w / 165)), u = w / n, m = Math.ceil(h / u - .05), v = h / m, bg = [C.p, C.pd, C.s, C.p, C.a, mix(C.s, C.W, .72)]; let o = '', q = Math.floor(R() * A.length), lb = -1;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { let b; do b = Math.floor(R() * bg.length); while (b === lb); lb = b; const F = [C.W, C.a, C.p, C.pd, C.s].filter(c => contrast(c, bg[b]) > 2), c = F[Math.floor(R() * F.length)] || on(bg[b]), z = 74 + R() * 62;
+      o += `<svg x="${f1(i * u)}" y="${f1(j * v)}" width="${f1(u + .6)}" height="${f1(v + .6)}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="${bg[b]}"/><text x="${f1(50 + (R() - .5) * 16)}" y="${f1(56 + z * .18)}" font-family="'${C.head}'" font-weight="${C.hw}" font-size="${f1(z)}" text-anchor="middle" fill="${c}" direction="rtl">${A[q++ % A.length]}</text></svg>`; }
+    return o;
+  },
+  /* بلاط من رموز تخصّ موضوع البرنامج */
+  rumuz(w, h, C, R) {
+    const A = C.icons, n = Math.max(1, Math.round(w / 132)), u = w / n, m = Math.ceil(h / u - .05), v = h / m, bg = [C.p, C.pd, C.s, C.a, C.p, mix(C.s, C.W, .7)]; let o = '', q = Math.floor(R() * A.length), lb = -1;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { let b; do b = Math.floor(R() * bg.length); while (b === lb); lb = b; const g = bg[b], F = [C.W, C.a, C.pd].filter(c => contrast(c, g) > 2.4), c = F[Math.floor(R() * F.length)] || on(g), sh = R(), rot = [0, 90, 180, 270][Math.floor(R() * 4)];
+      o += `<g transform="translate(${f1(i * u)} ${f1(j * v)}) scale(${(u / 100).toFixed(4)} ${(v / 100).toFixed(4)})"><rect width="101" height="101" fill="${g}"/>${sh < .3 ? `<path d="M0 0H100A100 100 0 0 1 0 100Z" fill="${mix(g, C.W, .16)}" transform="rotate(${rot} 50 50)"/>` : sh < .5 ? `<circle cx="50" cy="50" r="42" fill="${mix(g, '#000000', .13)}"/>` : ''}<g transform="translate(25 25) scale(2.083)" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[A[q++ % A.length]] || ''}</g></g>`; }
+    return o;
+  },
   lines(w, h, C, R) {
     const m = w + h; let o = `<rect width="${w}" height="${h}" fill="${C.p}"/>`, x = -h;
     while (x < w + 20) { const t = 3 + R() ** 2 * 46, g = 7 + R() * 20, c = R() < .17 ? C.a : R() < .3 ? C.s : R() < .5 ? C.W : C.pl; o += `<polygon points="${f1(x)},${h} ${f1(x + t)},${h} ${f1(x + t + h)},0 ${f1(x + h)},0" fill="${c}"/>`; x += t + g; }
@@ -125,12 +198,29 @@ function tiles(w, h, C, R, size, kinds) {
 }
 /* زخرفة كاملة كعنصر SVG مستقل */
 function art(type, w, h, C, seed = 7) {
+  /* الأشرطة الضيّقة تُقتطع من رسم أوسع كي تبقى الطبقات مقروءة */
+  if (w < 90 && (type === 'paper' || type === 'topo')) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block">${ART[type](420, h, C, rng(seed * 7919 + w))}</svg>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" style="display:block"><rect width="${w}" height="${h}" fill="${C.p}"/>${ART[type](w, h, C, rng(seed * 7919 + w))}</svg>`;
+}
+/* صورة المستخدم بمعالجة لونية وداخل شكل؛ الزخرفة خلفها حين يكون لها شكل */
+function photo(w, h, src, C, {tone = 'tint', mask = 'none', back = ''} = {}) {
+  const i = 'p' + ++uid, ch = (a, b) => [0, 1, 2].map(j => `<feFunc${'RGB'[j]} type="table" tableValues="${(hex2(a)[j] / 255).toFixed(3)} ${(hex2(b)[j] / 255).toFixed(3)}"/>`).join(''), gray = '<feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>';
+  const flt = tone === 'duo' ? `<filter id="${i}f" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">${gray}<feComponentTransfer>${ch(C.pd, mix(C.s, C.W, .72))}</feComponentTransfer></filter>` : tone === 'mono' ? `<filter id="${i}f" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">${gray}</filter>` : '';
+  const S = maskPath(mask, w, h), [x, y, W2, H2] = S ? S.b : [0, 0, w, h];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block"><defs>${flt}${S ? `<clipPath id="${i}c"><path d="${S.d}"/></clipPath>` : ''}</defs>${S ? back + `<path d="${S.d}" fill="${C.W}" stroke="${C.W}" stroke-width="${f1(Math.min(w, h) * .05)}" stroke-linejoin="round"/>` : ''}<g ${S ? `clip-path="url(#${i}c)"` : ''}><image href="${src}" x="${f1(x)}" y="${f1(y)}" width="${f1(W2)}" height="${f1(H2)}" preserveAspectRatio="xMidYMid slice" ${flt ? `filter="url(#${i}f)"` : ''}/>${tone === 'tint' ? `<rect width="${w}" height="${h}" fill="${C.p}" fill-opacity=".3"/>` : ''}</g></svg>`;
+}
+function maskPath(m, w, h) {
+  const cx = w / 2, cy = h / 2, s = Math.min(w, h) * .4;
+  if (m === 'circle') return {d: `M${f1(cx - s)} ${f1(cy)}a${f1(s)} ${f1(s)} 0 1 0 ${f1(2 * s)} 0a${f1(s)} ${f1(s)} 0 1 0 -${f1(2 * s)} 0Z`, b: [cx - s, cy - s, 2 * s, 2 * s]};
+  if (m === 'star') { const r = s * 1.12; let d = ''; for (let i = 0; i < 16; i++) { const q = i & 1 ? r * .765 : r, t = Math.PI / 8 * i - Math.PI / 2; d += `${i ? 'L' : 'M'}${f1(cx + q * Math.cos(t))} ${f1(cy + q * Math.sin(t))}`; } return {d: d + 'Z', b: [cx - r, cy - r, 2 * r, 2 * r]}; }
+  if (m === 'arch') { const H = Math.min(h * .86, w * 1.5), a = Math.min(w * .39, H * .36), y = (h - H) / 2 + h * .01; return {d: `M${f1(cx - a)} ${f1(y + H)}V${f1(y + H * .42)}Q${f1(cx - a)} ${f1(y + H * .15)} ${f1(cx)} ${f1(y)}Q${f1(cx + a)} ${f1(y + H * .15)} ${f1(cx + a)} ${f1(y + H * .42)}V${f1(y + H)}Z`, b: [cx - a, y, 2 * a, H]}; }
+  if (m === 'strips') { const n = 5, g = w * .018, a = (w * .84 - g * (n - 1)) / n; let d = ''; for (let i = 0; i < n; i++) { const o = [.13, .05, .1, .03, .15][i] * h; d += `M${f1(w * .08 + i * (a + g))} ${f1(o)}h${f1(a)}v${f1(h * .82)}h-${f1(a)}Z`; } return {d, b: [w * .08, h * .03, w * .84, h * .95]}; }
+  return null;
 }
 const icon = (n, c = 'currentColor', s = 20, sw = 2) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
 /* علامة صغيرة من روح الزخرفة تسبق العناوين */
-const GLYPH = {muqarnas: 'M2 20V11Q2 5 11 1Q20 5 20 11V20Z', girih: 'M11 0L14.3 3.2H18.8V7.7L22 11L18.8 14.3V18.8H14.3L11 22L7.7 18.8H3.2V14.3L0 11L3.2 7.7V3.2H7.7Z', mosaic: 'M1 1H21A20 20 0 0 1 1 21Z', bauhaus: 'M11 1L21 11L11 21L1 11Z', waves: 'M1 15Q6 5 11 11T21 7V21H1Z', orbit: 'M11 1A10 10 0 1 0 21 11H15A4 4 0 1 1 11 7Z', lines: 'M8 1H21L14 21H1Z'};
-const glyph = (t, c, s = 18) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 22 22"><path d="${GLYPH[t]}" fill="${c}"/></svg>`;
+const GLYPH = {muqarnas: 'M2 20V11Q2 5 11 1Q20 5 20 11V20Z', girih: 'M11 0L14.3 3.2H18.8V7.7L22 11L18.8 14.3V18.8H14.3L11 22L7.7 18.8H3.2V14.3L0 11L3.2 7.7V3.2H7.7Z', mosaic: 'M1 1H21A20 20 0 0 1 1 21Z', bauhaus: 'M11 1L21 11L11 21L1 11Z', waves: 'M1 15Q6 5 11 11T21 7V21H1Z', orbit: 'M11 1A10 10 0 1 0 21 11H15A4 4 0 1 1 11 7Z', lines: 'M8 1H21L14 21H1Z', sadu: 'M11 1L21 11L11 21L1 11ZM11 7L7 11L11 15L15 11Z', topo: 'M1 19L8 5L12 12L15 8L21 19Z', paper: 'M4 3Q12 -1 18 4T19 17Q12 23 5 18T4 3Z', huruf: 'M1 3Q11 9 21 3V11Q11 17 1 11ZM8 18H14V22H8Z', rumuz: 'M3 1H19A2 2 0 0 1 21 3V19A2 2 0 0 1 19 21H3A2 2 0 0 1 1 19V3A2 2 0 0 1 3 1Z'};
+const glyph = (t, c, s = 18) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 22 22"><path d="${GLYPH[t]}" fill="${c}" fill-rule="evenodd"/></svg>`;
 
 /* يستخرج ثلاثة ألوان من الشعار */
 async function fromImage(src) {
@@ -147,6 +237,6 @@ async function fromImage(src) {
   while (contrast(p, '#ffffff') < 5.5) p = mix(p, '#000000', .1);
   return [p, s || mix(p, '#ffffff', .45), a || '#e2a33b'];
 }
-return {THEMES, FONTS, ARTS, LAYOUTS, tokens, art, icon, glyph, mix, on, readable, contrast, fontUrl, fromImage,
-  ofTheme: id => { const t = THEMES.find(t => t.id === id) || THEMES[0]; return {theme: t.id, c: [...t.c], head: t.head, body: t.body, art: t.art, layout: t.layout, r: t.r, seed: 3}; }};
+return {HEADS, DENS, TONES, MASKS, ICONS0, topic, photo, lum, THEMES, FONTS, ARTS, LAYOUTS, tokens, art, icon, glyph, mix, on, readable, contrast, fontUrl, fromImage,
+  ofTheme: id => { const t = THEMES.find(t => t.id === id) || THEMES[0]; return {theme: t.id, c: [...t.c], head: t.head, body: t.body, art: t.art, layout: t.layout, r: t.r, seed: 3, hs: 'glyph', den: 'mid', tone: 'tint', mask: 'none', icons: []}; }};
 })();

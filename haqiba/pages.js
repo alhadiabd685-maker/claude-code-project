@@ -9,22 +9,23 @@ const paras = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolea
 const items = a => (a || []).filter(x => typeof x === 'string' ? x.trim() : (x.t || x.d || x.q));
 
 const CSS = `
-.pg{position:relative;overflow:hidden;background:#fff;color:var(--ink);font:400 15.5px/1.85 var(--bf);direction:rtl;text-align:right;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{position:relative;overflow:hidden;background:#fff;color:var(--ink);font:400 var(--fs)/var(--lh) var(--bf);direction:rtl;text-align:right;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg *{box-sizing:border-box}.pg b{font-weight:var(--bw)}
 .pg .x{position:absolute}.pg .x svg,.pg .x img{display:block;width:100%;height:100%}
 .pg .tx{display:flex;flex-direction:column;white-space:pre-wrap;overflow-wrap:break-word}
 .hd{position:absolute;top:36px;inset-inline:64px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);border-bottom:1.5px solid var(--line);padding-bottom:9px;line-height:1.5}
 .hd b{color:var(--px)}.ft{position:absolute;bottom:0;inset-inline:64px;height:58px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute)}
 .ft b{display:grid;place-items:center;align-self:stretch;width:50px;background:var(--p);color:var(--op);font-size:16px;border-radius:var(--r) var(--r) 0 0;font-family:var(--hf)}
-.bd{position:absolute;top:96px;right:64px;width:${CW}px;height:${CH}px}.at{display:flow-root;width:${CW}px;padding-bottom:20px}.at.tight{padding-bottom:9px}
+.bd{position:absolute;top:96px;right:64px;width:${CW}px;height:${CH}px}.at{display:flow-root;width:${CW}px;padding-bottom:var(--gp)}.at.tight{padding-bottom:calc(var(--gp)*.45)}
 .pg h2,.pg h3,.pg p,.pg ol,.pg ul{margin:0;padding:0}.pg li{list-style:none}
 .pg h2{font:var(--hw) 31px/1.35 var(--hf);color:var(--px)}.pg h2+p{color:var(--mute);margin-top:4px}
 .pg h3{font:var(--hw) 20px/1.5 var(--hf);color:var(--px);display:flex;align-items:center;gap:10px}.pg h3 svg{flex:none}
+.hs-band h3:not(.sum h3){background:var(--p);color:var(--op);padding:6px 16px;border-radius:var(--r)}.hs-rule h3:not(.sum h3){border-bottom:2.5px solid var(--a);padding-bottom:5px}.hs-mark h3:not(.sum h3){width:fit-content;padding-inline:3px 10px;background:linear-gradient(transparent 42%,var(--hl) 42%,var(--hl) 88%,transparent 88%)}:is(.hs-band,.hs-rule,.hs-mark) h3:not(.sum h3) svg{display:none}
 .pg h4{margin:0;font:var(--hw) 15.5px/1.6 var(--bf);color:var(--px)}
 .pts{display:grid;gap:9px}.pts li{display:flex;gap:11px}.pts svg{flex:none;margin-top:9px}
-.cds{display:grid;gap:12px;grid-auto-rows:1fr}.cds>div{background:var(--pt);border-radius:var(--r);padding:15px 17px 16px;border-top:4px solid var(--s)}.cds>div:nth-child(3n+2){border-color:var(--a)}.cds>div:nth-child(3n){border-color:var(--p)}.cds p{font-size:14.5px;line-height:1.75;margin-top:3px}
+.cds{display:grid;gap:12px;grid-auto-rows:1fr}.cds>div{background:var(--pt);border-radius:var(--r);padding:15px 17px 16px;border-top:4px solid var(--s)}.cds>div:nth-child(3n+2){border-color:var(--a)}.cds>div:nth-child(3n){border-color:var(--p)}.cds p{font-size:calc(var(--fs) - 1px);line-height:1.75;margin-top:3px}
 .stp{display:grid;grid-template-columns:42px 1fr;gap:0 15px;position:relative}.stp i{font-style:normal;width:42px;height:42px;display:grid;place-items:center;background:var(--p);color:var(--op);border-radius:var(--r);font:var(--hw) 18px/1 var(--hf);position:relative;z-index:1}.stp::before{content:"";position:absolute;right:20px;top:40px;bottom:-12px;width:2px;background:var(--s)}.stp.end::before{display:none}.stp p{line-height:1.75}
-.pg table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px;line-height:1.65}.pg th{background:var(--p);color:var(--op);font-weight:var(--bw);text-align:right;padding:10px 13px}.pg th:first-child{border-start-start-radius:var(--r)}.pg th:last-child{border-start-end-radius:var(--r)}.pg td{padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top}.pg tr:nth-child(even) td{background:var(--pt)}.pg td:first-child{font-weight:var(--bw)}
+.pg table{width:100%;border-collapse:separate;border-spacing:0;font-size:calc(var(--fs) - 1px);line-height:1.65}.pg th{background:var(--p);color:var(--op);font-weight:var(--bw);text-align:right;padding:10px 13px}.pg th:first-child{border-start-start-radius:var(--r)}.pg th:last-child{border-start-end-radius:var(--r)}.pg td{padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top}.pg tr:nth-child(even) td{background:var(--pt)}.pg td:first-child{font-weight:var(--bw)}
 .pg .plain td:first-child{font-weight:400}.pg .tc th+th,.pg .tc td+td{text-align:center;padding-inline:4px}
 .cmp th:nth-child(2){background:var(--a);color:var(--oa)}.cmp td:first-child{font-weight:400}
 .co{display:grid;grid-template-columns:46px 1fr;gap:15px;border-radius:var(--r);padding:17px 19px;background:var(--at)}.co>span{width:46px;height:46px;border-radius:var(--r);display:grid;place-items:center;background:var(--a);color:var(--oa)}.co h4{color:var(--axt)}
@@ -44,7 +45,7 @@ const CSS = `
 .fig{text-align:center}.fig img{max-width:100%;max-height:520px;border-radius:var(--r);display:block;margin:auto}.fig small{color:var(--mute);font-size:13.5px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}.sig{border-bottom:1.3px dotted var(--mute);height:38px}`;
 
-const vars = C => `--p:${C.p};--s:${C.s};--a:${C.a};--ink:${C.ink};--mute:${C.mute};--line:${C.line};--pt:${C.pt};--pt2:${C.pt2};--st:${C.st};--at:${C.at};--op:${C.op};--oa:${C.oa};--os:${C.os};--px:${C.px};--sx:${C.sx};--axt:${D.readable(C.a, C.at, 4.6)};--r:${C.r}px;--hf:'${C.head}','IBM Plex Sans Arabic',sans-serif;--bf:'${C.body}','IBM Plex Sans Arabic',sans-serif;--hw:${C.hw};--bw:${C.bw}`;
+const vars = C => `--p:${C.p};--s:${C.s};--a:${C.a};--ink:${C.ink};--mute:${C.mute};--line:${C.line};--pt:${C.pt};--pt2:${C.pt2};--st:${C.st};--at:${C.at};--op:${C.op};--oa:${C.oa};--os:${C.os};--px:${C.px};--sx:${C.sx};--axt:${D.readable(C.a, C.at, 4.6)};--r:${C.r}px;--hf:'${C.head}','IBM Plex Sans Arabic',sans-serif;--bf:'${C.body}','IBM Plex Sans Arabic',sans-serif;--hw:${C.hw};--bw:${C.bw};--fs:${C.den.fs}px;--lh:${C.den.lh};--gp:${C.den.gp}px;--hl:${D.mix(C.a, '#ffffff', .62)}`;
 
 /* ── العناصر الأولية ── */
 const R = (x, y, w, h, f, r = 0, o = 1) => ({k: 'rect', x, y, w, h, f, r, o});
@@ -54,7 +55,7 @@ const I = (x, y, w, h, src, fit = 'contain') => ({k: 'img', x, y, w, h, src, fit
 let host;
 function measureHost(C) {
   if (!host) { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;visibility:hidden;pointer-events:none'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); host = el.attachShadow({mode: 'open'}); host.innerHTML = `<style>${CSS}.pg{overflow:visible!important}</style><div class="pg"></div>`; }
-  const pg = host.querySelector('.pg'); pg.style.cssText = vars(C) + ';width:794px'; pg.innerHTML = ''; return pg;
+  const pg = host.querySelector('.pg'); pg.className = 'pg hs-' + C.hs; pg.style.cssText = vars(C) + ';width:794px'; pg.innerHTML = ''; return pg;
 }
 const txStyle = (p, C) => `font-family:${p.hf ? 'var(--hf)' : 'var(--bf)'};font-weight:${p.b ? (p.hf ? C.hw : C.bw) : 400};font-size:${p.s}px;line-height:${p.lh};color:${p.c};text-align:${p.al === 'c' ? 'center' : p.al === 'l' ? 'left' : 'right'}`;
 /* يصغّر النص حتى يدخل صندوقه؛ والحجم الناتج يستعمله كل مخرج */
@@ -63,7 +64,7 @@ function fit(prims, C) {
   let gap = 0; /* العناصر المعلَّمة up تصعد بقدر الفراغ الذي تركه النص الذي فوقها */
   for (const p of prims) { if (p.up && !p.done) { p.y -= gap; if (p.k !== 'txt') p.done = 1; } if (p.k === 'txt' && p.t && !p.done) {
     for (let i = 0; i < 24; i++) { t.style.cssText = `position:absolute;white-space:pre-wrap;width:${p.w}px;` + txStyle(p, C); t.innerHTML = rich(p.t); if ((t.offsetHeight <= p.h + 2 && t.scrollWidth <= p.w + 1) || p.s < 9) break; p.s = +(p.s * .94).toFixed(1); }
-    if (p.st) gap += Math.max(0, p.h - t.offsetHeight); p.done = 1;
+    p.mh = t.offsetHeight; if (p.st) gap += Math.max(0, p.h - t.offsetHeight); p.done = 1;
   } }
   t.remove(); return prims;
 }
@@ -111,8 +112,9 @@ const diaH = b => ({matrix: 270, tree: 280, cycle: 360}[b.kind] || Math.max(220,
 
 /* ── الأغلفة ── */
 const img = (k, i) => i && k.images[i]?.data || '';
-function artBox(k, C, x, y, w, h, seed = 0, photo = '') {
-  return photo ? [I(x, y, w, h, photo, 'cover'), R(x, y, w, h, C.p, 0, .22)] : [V(x, y, w, h, D.art(k.design.art, w, h, C, k.design.seed + seed))];
+function artBox(k, C, x, y, w, h, seed = 0, photo = '', mask) {
+  const X = {...C, word: k.title}, g = () => D.art(k.design.art, w, h, X, k.design.seed + seed), m = mask ?? k.design.mask;
+  return [V(x, y, w, h, photo ? D.photo(w, h, photo, C, {tone: k.design.tone, mask: m, back: m !== 'none' ? g() : ''}) : g())];
 }
 function logoBox(k, x, y, w, h, chip) { const s = img(k, k.logo); return s ? [...(chip ? [R(x - 10, y - 8, w + 20, h + 16, '#ffffff', 8)] : []), I(x, y, w, h, s)] : []; }
 const by = k => [k.trainer && 'إعداد وتقديم: ' + k.trainer, k.org].filter(Boolean).join('\n');
@@ -121,12 +123,18 @@ function cover(k, C, label) {
   const tt = (x, y, w, h, c, s = 56) => P.push(T(x, y, w, h, k.title, s, c, {b: 1, hf: 1, lh: 1.3, st: 1}));
   if (L === 'top') { P.push(...artBox(k, C, 0, 0, W, 590, 0, ph)); pill(730, 634, C.a, C.oa); tt(64, 694, 666, 160, C.px); P.push(T(64, 862, 666, 70, k.subtitle, 22, C.mute, {up: 1}), R(64, 984, 666, 2, C.line), T(260, 1002, 470, 66, by(k), 17, C.ink), ...logoBox(k, 64, 998, 150, 76)); }
   else if (L === 'low') { P.push(R(0, 0, W, H, C.p), ...artBox(k, C, 0, 500, W, H - 500, 0, ph)); pill(730, 72, C.a, C.oa); tt(64, 132, 666, 190, C.op, 62); P.push(T(64, 328, 666, 70, k.subtitle, 22, C.op, {up: 1}), T(260, 410, 470, 62, by(k), 17, C.op), ...logoBox(k, 74, 410, 130, 60, 1)); }
-  else if (L === 'full') { P.push(...artBox(k, C, 0, 0, W, H, 0, ph), R(64, 352, 730, 420, C.p)); pill(730, 392, C.a, C.oa); tt(104, 452, 626, 170, C.op); P.push(T(104, 628, 626, 60, k.subtitle, 21, C.op, {up: 1}), T(104, 694, 626, 60, by(k), 16, C.op), ...logoBox(k, 74, 1000, 150, 70, 1)); }
+  else if (L === 'full') { P.push(...artBox(k, C, 0, 0, W, H, 0, ph, 'none'), R(64, 352, 730, 420, C.p)); pill(730, 392, C.a, C.oa); tt(104, 452, 626, 170, C.op); P.push(T(104, 628, 626, 60, k.subtitle, 21, C.op, {up: 1}), T(104, 694, 626, 60, by(k), 16, C.op), ...logoBox(k, 74, 1000, 150, 70, 1)); }
+  else if (L === 'arch') { const a = 250, y = 74, h = 640, x = W / 2, d = `M${x - a} ${y + h}V${y + h * .42}Q${x - a} ${y + h * .15} ${x} ${y}Q${x + a} ${y + h * .15} ${x + a} ${y + h * .42}V${y + h}Z`, inner = ph ? D.photo(2 * a, h, ph, C, {tone: k.design.tone}) : D.art(k.design.art, 2 * a, h, {...C, word: k.title}, k.design.seed), i = 'w' + Math.round(k.design.seed) + k.design.art;
+    P.push(R(0, 0, W, H, C.pt), R(0, H - 26, W, 26, C.p), V(0, 0, W, 740, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 740" width="${W}" height="740"><defs><clipPath id="${i}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="none" stroke="${C.a}" stroke-width="3" transform="translate(${x} ${y + h}) scale(1.085 1.05) translate(-${x} -${y + h})"/><g clip-path="url(#${i})"><g transform="translate(${x - a} ${y})">${inner}</g></g></svg>`), R(x - 95, 694, 190, 42, C.a, C.r), T(x - 89, 697, 178, 36, label, 17, C.oa, {b: 1, al: 'c', va: 'm'}), T(90, 760, 614, 140, k.title, 54, C.px, {b: 1, hf: 1, lh: 1.3, al: 'c', st: 1}), T(120, 906, 554, 64, k.subtitle, 21, C.mute, {al: 'c', up: 1}), T(190, 994, 414, 62, by(k), 17, C.ink, {al: 'c'}), ...logoBox(k, 50, 984, 120, 72)); }
+  else if (L === 'frame') { P.push(...artBox(k, C, 0, 0, W, H, 0, ph, 'none'), R(112, 112, 570, 899, '#ffffff', C.r), {...R(130, 130, 534, 863, 'transparent', Math.max(0, C.r - 4)), ln: C.a, lw: 2}, ...logoBox(k, W / 2 - 80, 190, 160, 90), R(W / 2 - 95, 330, 190, 42, C.p, C.r), T(W / 2 - 89, 333, 178, 36, label, 17, C.op, {b: 1, al: 'c', va: 'm'}), T(160, 400, 474, 250, k.title, 58, C.px, {b: 1, hf: 1, lh: 1.3, al: 'c', va: 'm'}), R(W / 2 - 40, 676, 80, 5, C.a), T(170, 704, 454, 100, k.subtitle, 21, C.mute, {al: 'c'}), T(170, 880, 454, 70, by(k), 17, C.ink, {al: 'c', va: 'b'})); }
+  else if (L === 'type') { P.push(R(0, 0, W, H, C.p), R(64, 64, 70, 70, C.a, C.r >= 12 ? 35 : 0), T(300, 70, 430, 40, label, 20, C.op, {b: 1}), T(64, 180, 666, 560, k.title, 132, C.op, {b: 1, hf: 1, lh: 1.16, va: 'b'}), T(64, 758, 666, 76, k.subtitle, 24, C.op), T(260, 848, 470, 62, by(k), 17, C.op), ...logoBox(k, 74, 846, 140, 60, 1), ...artBox(k, C, 0, 938, W, 185, 0, ph, 'none')); }
   else { P.push(...artBox(k, C, 0, 0, 250, H, 0, ph)); pill(730, 130, C.a, C.oa); tt(290, 200, 440, 330, C.px, 60); P.push(T(290, 546, 440, 130, k.subtitle, 22, C.mute, {up: 1}), R(290, 944, 440, 2, C.line), T(290, 962, 440, 66, by(k), 17, C.ink), ...logoBox(k, 580, 820, 150, 90)); }
   return fit(P.filter(p => p.k !== 'txt' || p.t), C);
 }
+/* صور المستخدم تتوالى على فواتح الوحدات */
+const unitPhoto = (k, i) => { const L = k.photos.filter(x => x !== k.cover && img(k, x)); return L.length ? img(k, L[i % L.length]) : ''; };
 function opener(k, C, u, i, trainer) {
-  const P = [...artBox(k, C, 0, 0, W, 420, i + 1), R(560, 334, 170, 170, C.a, C.r), T(560, 340, 170, 158, i + 1, 104, C.oa, {b: 1, hf: 1, al: 'c', va: 'm', lh: 1.15}), T(64, 436, 470, 40, `${Kit.ord(i)}  |  ${Kit.dur(Kit.mins(u))}`, 17, C.mute, {va: 'm'}),
+  const P = [...artBox(k, C, 0, 0, W, 420, i + 1, unitPhoto(k, i)), R(560, 334, 170, 170, C.a, C.r), T(560, 340, 170, 158, i + 1, 104, C.oa, {b: 1, hf: 1, al: 'c', va: 'm', lh: 1.15}), T(64, 436, 470, 40, `${Kit.ord(i)}  |  ${Kit.dur(Kit.mins(u))}`, 17, C.mute, {va: 'm'}),
     T(64, 522, 666, 130, u.title, 48, C.px, {b: 1, hf: 1, lh: 1.3, st: 1}), T(64, 658, 666, 86, u.summary, 20, C.mute, {lh: 1.6, up: 1, st: 1})];
   const O = u.objectives.slice(0, 7);
   if (O.length) { P.push(T(64, 764, 666, 34, 'في نهاية الوحدة يُتوقّع من المتدرب أن:', 17, C.px, {b: 1, up: 1})); const h = Math.min(56, 290 / O.length); O.forEach((o, j) => P.push({...V(708, 808 + j * h + 5, 18, 18, D.glyph(k.design.art, C.a)), up: 1}, T(64, 808 + j * h, 628, h - 4, o, 17.5, C.ink, {lh: 1.55, up: 1}))); }
@@ -173,10 +181,11 @@ const sec = (t, s = '') => ({h: `<h2>${esc(t)}</h2>${s ? `<p>${esc(s)}</p>` : ''
 const ul = (k, C, a) => `<ul class="pts">${a.map(o => `<li>${D.glyph(k.design.art, C.a, 14)}<span>${rich(o)}</span></li>`).join('')}</ul>`;
 
 /* يوزّع القطع على صفحات، ويعيد الارتفاع المتبقي في كل صفحة */
-async function paginate(A, C) {
+async function paginate(A, C, one) {
   const pg = measureHost(C); pg.innerHTML = A.map(a => `<div class="at ${a.tight ? 'tight' : ''}">${a.h}</div>`).join('');
   await Promise.all([...pg.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
   const hs = [...pg.children].map(e => e.offsetHeight), out = []; let cur = [], y = 0; pg.innerHTML = '';
+  const sum = hs.reduce((a, b) => a + b, 0); if (one && sum > CH && sum < CH * 1.3) { const z = CH / sum * .985; return [{a: A.map(a => ({...a, z})), left: 0}]; } /* صفحة واحدة بتصغير طفيف بدل سطر يتيم */
   const flush = () => { if (cur.length) out.push({a: cur, left: CH - y}); cur = []; y = 0; };
   for (let i = 0; i < A.length; i++) {
     let need = hs[i]; for (let j = i; A[j].keep && j + 1 < A.length && j < i + 4; j++) need += hs[j + 1];
@@ -190,14 +199,14 @@ async function build(k, mode) {
   const C = D.tokens(k.design), tr = mode === 't', O = k.opts, out = [], toc = [];
   await ready(k);
   const prim = (pr, name, bg, ref) => out.push({pr, w: W, h: H, bg, name, ref});
-  const flow = async (A, title, o = {}) => { const ps = await paginate(A, C); ps.forEach((p, i) => out.push({w: W, h: H, flow: p, title, name: title, last: i === ps.length - 1, ...o})); };
+  const flow = async (A, title, o = {}) => { const ps = await paginate(A, C, o.one); ps.forEach((p, i) => out.push({w: W, h: H, flow: p, title, name: title, last: i === ps.length - 1, ...o})); };
   const mark = (t, extra) => toc.push({t, n: out.length + 1, ...extra});
   const label = tr ? 'دليل المدرب' : 'حقيبة المتدرب';
   prim(cover(k, C, label), 'الغلاف');
   /* بطاقة البرنامج */
   const T0 = Kit.total(k), nd = Math.max(1, ...k.units.map(u => u.day)), kv = [['users', 'الفئة المستهدفة', k.audience], ['clock', 'المدة', T0 ? `${Kit.dur(T0)}${nd > 1 ? ` على ${Kit.count(nd, 'يوم', 'يومين', 'أيام', 'يومًا')}` : ''}` : ''], ['layers', 'الوحدات', k.units.length ? Kit.count(k.units.length, 'وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة') : ''], ['gauge', 'المستوى', k.level], ['brief', 'المجال', k.field], ['user', 'المدرب', k.trainer], ['cal', 'التاريخ', k.date], ['pin', 'المكان', k.place]].filter(x => x[2]);
   mark('بطاقة البرنامج');
-  await flow([sec('بطاقة البرنامج'), ...(k.goal ? [{h: `<div class="goal"><small>الهدف العام</small>${rich(k.goal)}</div>`}] : []), {h: `<div class="kv">${kv.map(([i, l, v]) => `<div>${D.icon(i, 'currentColor', 24)}<span><small>${l}</small>${esc(v)}</span></div>`).join('')}</div>`}, ...(items(k.objectives).length ? [{h: `<h3>${D.glyph(k.design.art, C.a)}الأهداف التفصيلية</h3><p>في نهاية البرنامج يُتوقّع من المتدرب أن:</p>`, keep: 1, tight: 1}, {h: ul(k, C, items(k.objectives))}] : []), ...(k.prereq ? [{h: `<div class="co info"><span>${D.icon('info', 'currentColor', 24)}</span><div><h4>قبل الحضور</h4><p>${rich(k.prereq)}</p></div></div>`}] : [])], 'بطاقة البرنامج');
+  await flow([sec('بطاقة البرنامج'), ...(k.goal ? [{h: `<div class="goal"><small>الهدف العام</small>${rich(k.goal)}</div>`}] : []), {h: `<div class="kv">${kv.map(([i, l, v]) => `<div>${D.icon(i, 'currentColor', 24)}<span><small>${l}</small>${esc(v)}</span></div>`).join('')}</div>`}, ...(items(k.objectives).length ? [{h: `<h3>${D.glyph(k.design.art, C.a)}الأهداف التفصيلية</h3><p>في نهاية البرنامج يُتوقّع من المتدرب أن:</p>`, keep: 1, tight: 1}, {h: ul(k, C, items(k.objectives))}] : []), ...(k.prereq ? [{h: `<div class="co info"><span>${D.icon('info', 'currentColor', 24)}</span><div><h4>قبل الحضور</h4><p>${rich(k.prereq)}</p></div></div>`}] : [])], 'بطاقة البرنامج', {one: 1});
   let tocAt = -1; if (O.toc) { tocAt = out.length; out.push(null); }
   if (tr) { mark('قبل أن تبدأ');
     const b = Kit.balance(k), t = T0 || 1, col = {'عرض': [C.p, C.op], 'تطبيق': [C.a, C.oa], 'تقويم': [C.s, C.os]};
@@ -237,7 +246,7 @@ async function build(k, mode) {
 function flowPage(p, n, k, C, label) {
   const f = p.flow; let extra = '';
   if (p.fill && p.last && f.left > 190) extra = `<div class="at"><h3>${D.glyph(k.design.art, C.a)}${label === 'دليل المدرب' ? 'ملاحظاتي بعد التنفيذ' : 'ملاحظاتي'}</h3>${lines(Math.floor((f.left - 66) / 33))}</div>`;
-  return `<section class="pg" data-n="${n}" style="width:${W}px;height:${H}px;${vars(C)}"><div class="hd"><b>${esc(p.title)}</b><span>${esc(k.title)}</span></div><div class="bd">${f.a.map(a => `<div class="at ${a.tight ? 'tight' : ''}"${a.id ? ` data-b="${a.id}"` : ''}${a.z < 1 ? ` style="zoom:${a.z.toFixed(3)};width:${CW / a.z}px"` : ''}>${a.h}</div>`).join('')}${extra}</div><div class="ft"><span>${esc(k.org || label)}</span><b>${n}</b></div></section>`;
+  return `<section class="pg hs-${C.hs}" data-n="${n}" style="width:${W}px;height:${H}px;${vars(C)}"><div class="hd"><b>${esc(p.title)}</b><span>${esc(k.title)}</span></div><div class="bd">${f.a.map(a => `<div class="at ${a.tight ? 'tight' : ''}"${a.id ? ` data-b="${a.id}"` : ''}${a.z < 1 ? ` style="zoom:${a.z.toFixed(3)};width:${CW / a.z}px"` : ''}>${a.h}</div>`).join('')}${extra}</div><div class="ft"><span>${esc(k.org || label)}</span><b>${n}</b></div></section>`;
 }
 
 /* ── الشرائح ── */
@@ -250,12 +259,12 @@ function slides(k) {
   const grid = (L, fn) => { const n = L.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), gp = 20, w = (CWs - gp * (cols - 1)) / cols, h = Math.min(rows === 1 ? 360 : 400, (Hh - gp * (rows - 1)) / rows); return L.flatMap((x, i) => fn(x, i, X + CWs - w - (i % cols) * (w + gp), Y + Math.floor(i / cols) * (h + gp), w, h)); };
   const tbl = (hd, rs, fc) => { const n = hd.length, w = CWs / n, h = Math.min(74, Hh / (rs.length + 1)); return [...hd.flatMap((t, i) => { const x = X + CWs - (i + 1) * w, f = fc && i ? C.a : C.p; return [R(x, Y, w, h, f), T(x + 14, Y + 3, w - 28, h - 6, t, 22, fc && i ? C.oa : C.op, {b: 1, va: 'm', lh: 1.35})]; }), ...rs.flatMap((r, j) => [R(X, Y + (j + 1) * h, CWs, h, j % 2 ? C.pt : '#ffffff'), ...r.map((t, i) => T(X + CWs - (i + 1) * w + 14, Y + (j + 1) * h + 3, w - 28, h - 6, t, 21, C.ink, {va: 'm', lh: 1.35, b: !i && !fc}))])]; };
   const big = (f, o, kick, t, sub, note, ref) => add([R(0, 0, SW, SH, f), ...artBox(k, C, 0, 0, 200, SH, S.length % 9), T(280, 110, 900, 40, kick, 20, o, {b: 1}), T(280, 160, 900, 400, t, 44, o, {b: 1, hf: 1, va: 'm', lh: 1.6}), T(280, 580, 900, 50, sub, 20, o)], {note, ref});
-  const ph = img(k, k.cover), full = ['low', 'full'].includes(k.design.layout);
+  const ph = img(k, k.cover), full = ['low', 'full', 'type'].includes(k.design.layout);
   add([...(full ? [R(0, 0, SW, SH, C.p)] : []), ...artBox(k, C, 0, 0, 500, SH, 0, ph), R(1010, 120, 190, 42, C.a, C.r), T(1016, 123, 178, 36, 'برنامج تدريبي', 17, C.oa, {b: 1, al: 'c', va: 'm'}), T(560, 180, 640, 230, k.title, 62, full ? C.op : C.px, {b: 1, hf: 1, lh: 1.3, va: 'm'}), T(560, 420, 640, 80, k.subtitle, 25, full ? C.op : C.mute), T(760, 590, 440, 70, by(k), 18, full ? C.op : C.ink), ...logoBox(k, 570, 580, 160, 80, full)], {name: 'الافتتاح'});
   if (k.goal || items(k.objectives).length) frame('ماذا ستتقن في هذا البرنامج؟', list(items(k.objectives).length ? items(k.objectives).slice(0, 7) : [k.goal], {num: items(k.objectives).length > 1}), {note: k.goal});
   if (k.units.length) chunk(k.units.map((u, i) => [u, i]), 6).forEach(ch => frame('خارطة البرنامج', grid(ch, ([u, i], _, x, y, w, h) => [R(x, y, w, Math.min(h, 230), C.pt, C.r), R(x + w - 74, y + 18, 56, 56, C.p, C.r), T(x + w - 74, y + 20, 56, 52, i + 1, 27, C.op, {b: 1, hf: 1, al: 'c', va: 'm', lh: 1.2}), T(x + 20, y + 22, w - 110, 48, Kit.dur(Kit.mins(u)), 17, C.mute, {va: 'm'}), T(x + 20, y + 86, w - 40, Math.min(h, 230) - 100, u.title, 25, C.px, {b: 1, hf: 1, lh: 1.4})])));
   k.units.forEach((u, i) => {
-    add([R(0, 0, SW, SH, C.p), ...artBox(k, C, 0, 0, 520, SH, i + 1), R(440, 120, 160, 160, C.a, C.r), T(440, 124, 160, 152, i + 1, 96, C.oa, {b: 1, hf: 1, al: 'c', va: 'm', lh: 1.15}), T(640, 150, 560, 40, `${Kit.ord(i)}  |  ${Kit.dur(Kit.mins(u))}`, 20, C.op), T(640, 300, 560, 190, u.title, 54, C.op, {b: 1, hf: 1, lh: 1.35, st: 1}), T(640, 500, 560, 120, u.summary, 23, C.op, {lh: 1.65, up: 1})], {note: u.objectives.length ? 'أهداف الوحدة:\n' + u.objectives.join('\n') : '', ref: u.id, name: u.title});
+    add([R(0, 0, SW, SH, C.p), ...artBox(k, C, 0, 0, 520, SH, i + 1, unitPhoto(k, i)), R(440, 120, 160, 160, C.a, C.r), T(440, 124, 160, 152, i + 1, 96, C.oa, {b: 1, hf: 1, al: 'c', va: 'm', lh: 1.15}), T(640, 150, 560, 40, `${Kit.ord(i)}  |  ${Kit.dur(Kit.mins(u))}`, 20, C.op), T(640, 300, 560, 190, u.title, 54, C.op, {b: 1, hf: 1, lh: 1.35, st: 1}), T(640, 500, 560, 120, u.summary, 23, C.op, {lh: 1.65, up: 1})], {note: u.objectives.length ? 'أهداف الوحدة:\n' + u.objectives.join('\n') : '', ref: u.id, name: u.title});
     for (const b of u.blocks) {
       if (b.slide === false || Kit.empty(b)) continue;
       const L = items(b.items), o = {u, ref: b.id, note: [b.note, b.answer && 'إجابة نموذجية:\n' + b.answer].filter(Boolean).join('\n\n')}, t = b.h || Kit.B[b.type].n;
