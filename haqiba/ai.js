@@ -28,13 +28,14 @@ const json = (p, o) => sample.json(p, {cache: false, ...o});
 const ctx = k => `البرنامج: ${k.title}\nالمجال: ${k.field || '—'}\nالفئة: ${k.audience || '—'}\nالمستوى: ${k.level || '—'}\nالهدف العام: ${k.goal || '—'}${k.brief ? `\n\nموجز صاحب الحقيبة، وهو مقدَّم على كل قاعدة أسلوبية أخرى:\n${k.brief}` : ''}`;
 
 async function pool(a, n, fn) { let i = 0; await Promise.all(Array.from({length: Math.min(n, a.length)}, async () => { while (i < a.length) { const j = i++; await fn(a[j], j); } })); }
-async function unit(k, u, m, signal) {
+async function unit(k, u, m, signal, parts) {
   const list = k.units.map((x, i) => `${i + 1}. ${x.title}: ${x.summary}`).join('\n');
-  const r = await json(`${RULES}\n\n${ctx(k)}\nوحدات البرنامج كلها:\n${list}\n\nاكتب الآن المحتوى الكامل للوحدة «${u.title}» وحدها. ملخصها: ${u.summary}\nأهدافها: ${u.objectives.join('؛ ')}\nمجموع min لعناصرها يساوي ${m} دقيقة. استعمل من 6 إلى 10 عناصر، ونوّعها، وفيها مخطّط واحد على الأقل، ونشاط واحد على الأقل بإجابة نموذجية وملاحظة للمدرب. لا تكرّر محتوى الوحدات الأخرى.\n\n${SHAPES}\n\nأعد JSON فقط بهذا الشكل: {"takeaways":["3 خلاصات قصيرة"],"blocks":[…]}`, {signal});
+  const r = await json(`${RULES}\n\n${ctx(k)}\nوحدات البرنامج كلها:\n${list}\n\nاكتب الآن المحتوى الكامل للوحدة «${u.title}» وحدها. ملخصها: ${u.summary}\nأهدافها: ${u.objectives.join('؛ ')}\nمجموع min لعناصرها يساوي ${m} دقيقة. ${parts ? `اعتمد صاحب الحقيبة بنود هذه الوحدة، فاكتب لكل بند عنصرًا واحدًا بالترتيب نفسه والزمن نفسه، واختر له النوع الأنسب:\n${parts.map((p, i) => `${i + 1}. ${p.t} (${Outline.KIND[p.k][0]}، ${p.m} دقيقة)`).join('\n')}\nنوّع العناصر، وفيها مخطّط واحد على الأقل،` : 'استعمل من 6 إلى 10 عناصر، ونوّعها، وفيها مخطّط واحد على الأقل،'} ونشاط واحد على الأقل بإجابة نموذجية وملاحظة للمدرب. لا تكرّر محتوى الوحدات الأخرى.\n\n${SHAPES}\n\nأعد JSON فقط بهذا الشكل: {"takeaways":["3 خلاصات قصيرة"],"blocks":[…]}`, {signal});
   const o = Kit.cleanUnit({...u, blocks: r?.blocks, takeaways: r?.takeaways}); if (!o.blocks.length) throw {code: 'invalid_json'}; return o;
 }
 /* التوليد على مرحلتين: خطة البرنامج، ثم كل وحدة على حدة */
 async function generate(f, step, signal) {
+  if (f.map) return fromMap(f, step, signal);
   const total = Math.round(f.days * f.hours * 60);
   step('plan', 'run', 'تصميم خطة البرنامج وأهدافه');
   const p = await json(`${RULES}\n\nصمّم خطة حقيبة تدريبية.\nالموضوع: ${f.title}\nالفئة: ${f.audience || 'حدّدها بما يناسب'}\nالمستوى: ${f.level || 'حدّده'}\nالأيام: ${f.days}، وساعات التدريب الصافية كل يوم: ${f.hours}\nعدد الوحدات: ${f.units}\n${f.extra ? `طلبات خاصة: ${f.extra}\n` : ''}${f.brief ? `\nموجز صاحب الحقيبة، وهو مقدَّم على كل قاعدة أسلوبية أخرى:\n${f.brief}\n` : ''}\nأعد JSON فقط: {"title":"اسم جذّاب للبرنامج لا يزيد على 5 كلمات","subtitle":"سطر تعريفي","field":"المجال","audience":"","level":"","goal":"الهدف العام في جملة","prereq":"ما يحتاجه المتدرب قبل الحضور","objectives":["5 أهداف تفصيلية"],"units":[{"day":1,"title":"عنوان قصير","summary":"سطر واحد","objectives":["هدفان أو ثلاثة"],"minutes":60}],"exam":[{"q":"","o":["","","",""],"c":0}]}\nمجموع minutes يساوي ${total}، وعدد أسئلة exam عشرة تغطي كل الوحدات، مع تنويع موضع الإجابة الصحيحة.`, {signal});
@@ -45,6 +46,22 @@ async function generate(f, step, signal) {
   if (bad === k.units.length) throw last;
   return {kit: k, bad};
 }
+/* التأليف من خارطة اعتمدها صاحبها: الوحدات، ثم الاختبار القبلي والبعدي */
+async function fromMap(f, step, signal) {
+  const m = f.map, k = Kit.normalize(Outline.toKit(m, f)); let bad = 0, last;
+  k.units.forEach(u => step(u.id, 'wait', u.title)); step('exam', 'wait', 'الاختبار القبلي والبعدي');
+  await pool(k.units.map((u, i) => i), 2, async i => { const u = k.units[i], p = m.units[i]; step(u.id, 'run'); try { k.units[i] = {...await unit(k, u, p.min, signal, p.parts.length ? p.parts : null), id: u.id, day: u.day}; step(u.id, 'ok'); } catch (e) { if (e?.code === 'cancelled') throw e; bad++; last = e; step(u.id, 'bad'); } });
+  if (bad === k.units.length) throw last;
+  step('exam', 'run'); try { k.exam = await exam(k, 10, signal); step('exam', 'ok'); } catch (e) { if (e?.code === 'cancelled') throw e; step('exam', 'bad'); }
+  return {kit: k, bad};
+}
+/* الخارطة: خطة البرنامج وبنود كل وحدة بأزمنتها. ask: طلب تعديل على خارطة سابقة */
+const map = async (f, signal, prev, ask) => Outline.clean(await json(`${RULES}\n\nصمّم خارطة برنامج تدريبي يعتمدها صاحبها قبل كتابة المحتوى.\nالموضوع: ${f.title}\nالفئة: ${f.audience || 'حدّدها بما يناسب'}\nالمستوى: ${f.level}\nالأيام: ${f.days}، وساعات التدريب الصافية كل يوم: ${f.hours}\nعدد الوحدات: ${f.units}\nبنود كل وحدة: ${f.parts} تقريبًا\n${f.brief ? `\nما قاله صاحب البرنامج، وهو مقدَّم على كل قاعدة أسلوبية أخرى:\n${f.brief}\n` : ''}${prev ? `\nهذه الخارطة الحالية:\n${JSON.stringify({...prev, units: prev.units.map(({id, cards, min, ...u}) => ({...u, minutes: min}))})}\n\nعدّلها كما طُلب، وأبقِ ما لم يشمله الطلب بصياغته نفسها. الطلب مقدَّم على الأعداد المذكورة أعلاه: ${ask}\n` : ''}\nأعد JSON فقط: {"title":"اسم جذّاب للبرنامج لا يزيد على 5 كلمات","subtitle":"سطر تعريفي","field":"المجال","goal":"الهدف العام في جملة","prereq":"ما يحتاجه المتدرب قبل الحضور","objectives":["5 أهداف تفصيلية"],"units":[{"day":1,"title":"عنوان قصير","summary":"سطر واحد","objectives":["هدفان أو ثلاثة"],"minutes":60,"parts":[{"t":"عنوان محدّد يصف ما يجري، لا عنوان عام","k":"talk|act|disc|case|check","m":15}]}]}\nمعنى k: talk شرح، act نشاط، disc نقاش، case دراسة حالة، check تقويم. مجموع m في الوحدة يساوي minutes، ومجموع minutes في كل يوم ${Math.round(f.hours * 60)}.`, {signal}), f, !!prev);
+/* بطاقات وحدة واحدة في الهيكلية */
+const cards = async (f, m, u, n, signal) => {
+  const d = Outline.DEPTH[f.depth] ?? 1, r = await json(`${RULES}\n\nتكتب هيكلية ملف من نوع «${f.file}» (${(Outline.FILE[f.file] || Outline.FILE['عرض تقديمي'])[4]}) لبرنامج «${m.title}».\nالفئة: ${f.audience || '—'}\nوحدات البرنامج: ${m.units.map(x => x.title).join('، ')}\n\nما قاله صاحب البرنامج، وهو مقدَّم على كل قاعدة أسلوبية أخرى:\n${f.brief || '—'}\n\nاكتب الآن ${n} من البطاقات بالضبط للوحدة «${u.title}» وحدها. ملخصها: ${u.summary}\nوزّعها على بنودها بالترتيب:\n${u.parts.map(p => `- ${p.t} (${Outline.KIND[p.k][0]}، ${p.m} دقيقة)`).join('\n')}\n\nفاتحة الوحدة مكتوبة من قبل فلا تكرّرها. لكل بطاقة عنوان يقول الفكرة نفسها لا اسمها${d ? '، ومن نقطتين إلى خمس نقاط محدّدة جاهزة للاستعمال' : ''}${f.pics === 'بلا صور' ? '' : `، ووصف صورة بأسلوب «${f.pics || 'يناسب الموضوع'}» يصف مشهدًا بعينه`}${d > 1 ? '، وما يقوله المدرب في جملتين أو ثلاث' : ''}.\n\nأعد JSON فقط: {"cards":[{"t":""${d ? ',"p":[""]' : ''}${f.pics === 'بلا صور' ? '' : ',"img":""'}${d > 1 ? ',"say":""' : ''}}]}`, {signal}), L = (Array.isArray(r) ? r : Array.isArray(r?.cards) ? r.cards : []).map(Outline.cleanCard).filter(c => c.t).slice(0, n);
+  if (!L.length) throw {code: 'invalid_json'}; return L;
+};
 /* أسئلة تخصّ الموضوع، ورموزه، وسطر يعرّفه */
 const tailor = async (f, signal) => {
   const names = Object.keys(ICONS).join(', '), r = await json(`أنت مستشار تدريب تجري مقابلة قبل تصميم حقيبة تدريبية.\nالموضوع: ${f.title}\nالفئة: ${f.audience || '—'}\nما قاله صاحب الحقيبة حتى الآن:\n${f.brief || '—'}\n\nاكتب 5 أسئلة ذكية تخصّ هذا الموضوع وهذه الفئة بالذات، يغيّر جواب كل منها محتوى الحقيبة فعلًا: أصعب موقف يواجهونه، والخطأ الشائع، وما يُترك خارج النطاق، والمفهوم الذي يُبنى عليه البرنامج، ومصدر الأمثلة. لا تسأل عن العدد أو المكان أو الأسلوب أو الأنشطة أو التصميم، فقد سُئلت. كل سؤال جملة قصيرة ومعه 4 إجابات محدّدة قصيرة متباينة، لا عامة.\nثم اختر 8 رموز من هذه القائمة تمثّل الموضوع: ${names}\nثم اكتب سطرًا تعريفيًا جذابًا للبرنامج لا يزيد على 7 كلمات.\n\nأعد JSON فقط: {"questions":[{"q":"","o":["","","",""]}],"icons":[""],"subtitle":""}`, {signal}), s = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
@@ -100,5 +117,5 @@ async function convert(text, f, step, signal) {
   const units = []; for (const u of R.flat()) { if (/^تتمة/.test(u?.title || '') && units.length) units.at(-1).blocks.push(...(u.blocks || [])); else units.push({...u, blocks: [...(u?.blocks || [])]}); }
   return {kit: Kit.normalize({...m, title: m?.title || base.title, org: f.org || m?.org, trainer: f.trainer || m?.trainer, design: f.design, units: units.length ? units : base.units}), bad};
 }
-return {init: async s => { sample = s; web = !!(s && (await s.limits().catch(() => null))?.webSearch); }, get on() { return !!sample; }, get web() { return web; }, off() { sample = null; }, msg, generate, tailor, rewrite, add, exam, refs, convert, parse, readFile};
+return {init: async s => { sample = s; web = !!(s && (await s.limits().catch(() => null))?.webSearch); }, get on() { return !!sample; }, get web() { return web; }, off() { sample = null; }, msg, generate, map, cards, pool, tailor, rewrite, add, exam, refs, convert, parse, readFile};
 })();
