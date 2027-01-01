@@ -60,7 +60,7 @@ function normalize(k) {
   o.logo = str(k?.logo, 40).replace(/\W/g, ''); o.cover = str(k?.cover, 40).replace(/\W/g, '');
   const d = k?.design || {}, base = Design.ofTheme(d.theme);
   o.design = {...base, c: [0, 1, 2].map(i => /^#[0-9a-f]{6}$/i.test(d.c?.[i]) ? d.c[i].toLowerCase() : base.c[i]), head: Design.FONTS[d.head] ? d.head : base.head, body: Design.FONTS[d.body] ? d.body : base.body, art: Design.ARTS[d.art] ? d.art : base.art, layout: Design.LAYOUTS[d.layout] ? d.layout : base.layout, r: d.r != null && Number.isFinite(+d.r) ? Math.max(0, Math.min(24, +d.r)) : base.r, seed: Math.round(+d.seed) || 3, hs: Design.HEADS[d.hs] ? d.hs : 'glyph', den: Design.DENS[d.den] ? d.den : 'mid', tone: Design.TONES[d.tone] ? d.tone : 'tint', mask: Design.MASKS[d.mask] ? d.mask : 'none', icons: arr(d.icons).filter(i => typeof i === 'string' && Object.hasOwn(ICONS, i)).slice(0, 12)};
-  o.brief = str(k?.brief, 5000); o.photos = arr(k?.photos).map(i => str(i, 40).replace(/\W/g, '')).filter(Boolean).slice(0, 12);
+  o.brief = str(k?.brief, 12000); o.photos = arr(k?.photos).map(i => str(i, 40).replace(/\W/g, '')).filter(Boolean).slice(0, 12);
   o.opts = {}; for (const f in OPT) o.opts[f] = k?.opts?.[f] !== false;
   o.units = arr(k?.units).map(cleanUnit);
   /* سجلّ الصور: المعرّف المحلي ← معرّف الملف المرفوع أو البيانات نفسها */
